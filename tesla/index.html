@@ -397,6 +397,35 @@
     border: 1px solid var(--border);
     margin-left: 4px;
   }
+  .blog-foot {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .blog-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .blog-foot a:hover {
+    opacity: 0.88;
+  }
 </style>
 </head>
 <body>
@@ -603,6 +632,11 @@
       </div>
     </div>
   </div>
+
+  <footer class="blog-foot">
+    <span>© 2026 강철민 · 테슬라 주문기·미국주식·여행 기록은 블로그에서 이어집니다.</span>
+    <a href="https://run7.tistory.com" target="_blank" rel="noopener">느린작가 블로그 바로가기 →</a>
+  </footer>
 </div>
 
 <script>

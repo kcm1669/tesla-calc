@@ -54,6 +54,7 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body {
     margin: 0;
     padding: 0;
@@ -921,7 +922,9 @@
     for (var m = 0; m < MAJORS.length; m++) majorSet[MAJORS[m]] = true;
 
     var majors = [];
-    for (var a = 0; a < MAJORS.length; a++) if (byCode[MAJORS[a]]) majors.push(MAJORS[a]);
+    for (var a = 0; a < MAJORS.length; a++) {
+      if (MAJORS[a] !== 'KRW' && byCode[MAJORS[a]]) majors.push(MAJORS[a]);
+    }
 
     var rest = list.filter(function(c) { return !majorSet[c.code] && c.code !== 'KRW'; });
     rest.sort(function(x, y) { return x.name.localeCompare(y.name, 'ko'); });
@@ -979,6 +982,19 @@
 
   function nameOf(code) { return byCode[code] ? byCode[code].name : code; }
   function symOf(code) { return byCode[code] ? byCode[code].sym : code; }
+
+  // 원화 금액·환율 표기 (1,324.5원 처럼 소수 한 자리까지)
+  function fmtKrw(v) {
+    if (v == null || !isFinite(v)) return '—';
+    if (v === 0) return '0';
+    var a = Math.abs(v);
+    var d = (a >= 1) ? 2 : 4;
+    if (a > 0 && a < 0.01) d = 6;
+    var s = v.toFixed(d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    var parts = s.split('.');
+    parts[0] = group(parts[0]);
+    return parts.join('.');
+  }
 
   // ---------- 환산 ----------
   function kpu(code) {
@@ -1416,8 +1432,8 @@
     var k = kpu(code);
     if (!isFinite(k)) return nameOf(code);
     var head = nameOf(code);
-    if (PER100[code]) return head + ' · 100 ' + code + ' = ' + fmt(k * 100, 'KRW') + '원';
-    return head + ' · 1 ' + code + ' = ' + fmt(k, 'KRW') + '원';
+    if (PER100[code]) return head + ' · 100 ' + code + ' = ' + fmtKrw(k * 100) + '원';
+    return head + ' · 1 ' + code + ' = ' + fmtKrw(k) + '원';
   }
 
   function paint(skipCode, skipEl) {
@@ -1448,7 +1464,7 @@
     for (var s = 0; s < stats.length; s++) {
       var st = stats[s];
       var kk = kpu(st.code);
-      var val = isFinite(kk) ? fmt(kk * st.mult, 'KRW') + '원' : '—';
+      var val = isFinite(kk) ? fmtKrw(kk * st.mult) + '원' : '—';
       html += '<div class="hero-stat"><span class="k">' + st.k + '</span><span class="v">' + val + '</span></div>';
     }
     $('heroStats').innerHTML = html;

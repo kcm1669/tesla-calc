@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="트립 머니북">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M206 243v-47c0-28 22-47 50-47s50 19 50 47v47" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="square"/>
+  <rect x="122" y="238" width="268" height="166" rx="32" fill="#fff"/>
+  <rect x="188" y="238" width="24" height="166" rx="8" fill="#9f1239"/>
+  <rect x="300" y="238" width="24" height="166" rx="8" fill="#9f1239"/>
+  <rect x="238" y="238" width="36" height="54" rx="10" fill="#fb7185"/>
+</svg>

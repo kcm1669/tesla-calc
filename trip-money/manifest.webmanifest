@@ -1,0 +1,50 @@
+{
+  "name": "트립 머니북",
+  "short_name": "트립머니북",
+  "description": "여행 전 기본 경비와 여행 중 현장 지출을 한 권에 기록하고 현지 통화를 원화로 자동 환산하는 여행 경비 플래너.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/tesla-calc/trip-money/",
+  "start_url": "/tesla-calc/trip-money/",
+  "scope": "/tesla-calc/trip-money/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "theme_color": "#e11d48",
+  "background_color": "#f5f6f8",
+  "categories": ["travel", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "여행 중 지출 바로 적기",
+      "short_name": "현장 지출",
+      "url": "/tesla-calc/trip-money/?tab=during",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

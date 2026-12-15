@@ -971,11 +971,15 @@
     return (neg ? '-' : '') + s;
   }
   function fmtWon(n) { return comma(n) + '원'; }
-  function fmtUsd(n) { return '$' + comma2(n); }
+  function fmtUsd(n) { return (n < 0 ? '-' : '') + '$' + comma2(Math.abs(n)); }
   function fmtPct(n, dp) {
     if (n == null || !isFinite(n)) return '—';
     var d = (dp == null) ? 2 : dp;
     return (n > 0 ? '+' : '') + n.toFixed(d) + '%';
+  }
+  function pctPlain(n, dp) {
+    if (n == null || !isFinite(n)) return '—';
+    return n.toFixed(dp == null ? 2 : dp) + '%';
   }
   function signClass(n) { return n > 0 ? ' up' : (n < 0 ? ' down' : ''); }
   function v(id, txt, num) {
@@ -1099,16 +1103,16 @@
     } else if (c.tax <= 0) {
       subTxt = '양도차익 ' + fmtWon(c.net) + ' — 기본공제 250만 원 이하라 세금이 없습니다.';
     } else {
-      subTxt = '양도차익 ' + fmtWon(c.net) + ' · 실효세율 ' + fmtPct(c.eff) + ' · 세후 실수령 ' + fmtWon(c.after);
+      subTxt = '양도차익 ' + fmtWon(c.net) + ' · 실효세율 ' + pctPlain(c.eff) + ' · 세후 실수령 ' + fmtWon(c.after);
     }
     $('taxHeroSub').textContent = subTxt;
 
     $('taxStatTaxable').textContent = fmtWon(c.taxable);
-    $('taxStatEff').textContent = c.gainKrw > 0 ? fmtPct(c.eff) : '—';
+    $('taxStatEff').textContent = c.gainKrw > 0 ? pctPlain(c.eff) : '—';
     $('taxStatAfter').textContent = fmtWon(c.after);
 
     v('taxRowGain', gainLabel);
-    v('taxRowLoss', '− ' + (s.mode === 'usd' ? fmtUsd(c.lossKrw / (state.rate || 1)) : fmtWon(c.lossKrw)));
+    v('taxRowLoss', c.lossKrw > 0 ? '− ' + (s.mode === 'usd' ? fmtUsd(c.lossKrw / (state.rate || 1)) : fmtWon(c.lossKrw)) : '0원');
     v('taxRowNet', fmtWon(c.net), c.net);
     v('taxRowDeduct', '− ' + fmtWon(Math.min(DEDUCTION, Math.max(0, c.net))));
     v('taxRowTaxable', fmtWon(c.taxable));
@@ -1160,11 +1164,11 @@
     if (m === s.mode) return;
     var r = state.rate || 1;
     if (m === 'usd') {
-      s.gain = round2(s.gain / r);
-      s.loss = round2(s.loss / r);
+      s.gain = s.gain / r;
+      s.loss = s.loss / r;
     } else {
-      s.gain = round0(s.gain * r);
-      s.loss = round0(s.loss * r);
+      s.gain = s.gain * r;
+      s.loss = s.loss * r;
     }
     s.mode = m;
     $('taxGain').value = (m === 'usd') ? comma2(s.gain) : comma(s.gain);

@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>미국주식 양도세·물타기·수익률 계산기 | 느린작가의 웹툴</title>
+<meta name="description" content="미국주식 양도소득세를 계산합니다. 해외주식 기본공제 250만 원, 양도소득세 20%+지방소득세 2%(총 22%), 손익통산을 반영하고 연말 절세 시뮬레이터로 손절 시 줄어드는 세금을 바로 확인하세요. 물타기 새 평균단가와 본전까지 필요한 상승률, 주가와 환율을 함께 반영한 실제 원화 수익률까지 무료로 계산하는 웹툴입니다.">
+<link rel="canonical" href="https://kcm1669.github.io/tesla-calc/us-stock/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="생활 계산기 툴박스">
+<meta property="og:title" content="미국주식 양도세·물타기·수익률 계산기">
+<meta property="og:description" content="올해 미국주식 양도차익 1,000만 원이면 세금은? 기본공제 250만 원과 22% 세율로 바로 계산하고, 연말 손절 절세 효과·물타기 평단가·환율 반영 원화 수익률까지 한 화면에서 확인하세요.">
+<meta property="og:url" content="https://kcm1669.github.io/tesla-calc/us-stock/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="미국주식 양도세·물타기·수익률 계산기">
+<meta name="twitter:description" content="해외주식 양도소득세 22%·기본공제 250만 원 계산, 연말 손절 절세 시뮬레이터, 물타기 평균단가, 주가+환율 원화 수익률을 한 번에.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --card-sub: #f0f2f5;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #e11d48;
+    --accent-soft: #ffe4e6;
+    --accent-text: #be123c;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --up: #dc2626;
+    --down: #2563eb;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --card: #151c28;
+      --card-sub: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a364a;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-text: #fda4af;
+      --teal: #5eead4;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --up: #f87171;
+      --down: #60a5fa;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .backlink {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 2px;
+  }
+  .backlink:hover { color: var(--accent-text); }
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* 적용 환율 바 */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    box-shadow: var(--shadow);
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 260px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
+  .dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+  .dot.error { background: #ef4444; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .status-text { min-width: 0; line-height: 1.4; }
+  .status-text b { color: var(--text); font-weight: 700; }
+  input.rate-input {
+    width: 104px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+    outline: none;
+  }
+  input.rate-input:focus { border-color: var(--accent); }
+  .rate-meta { font-size: 11px; color: var(--muted); max-width: 100%; }
+  .rate-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .refresh {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .refresh:hover { border-color: var(--accent); color: var(--accent-text); }
+  .refresh[disabled] { opacity: .6; cursor: default; }
+
+  /* 탭 */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1 0 auto;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .tab:hover { color: var(--accent-text); }
+  .tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .tab .n { font-size: 11px; font-weight: 800; opacity: .75; margin-right: 4px; }
+
+  /* 결과 히어로 */
+  .result-hero {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .hero-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .hero-price {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 2px 0 2px;
+    color: var(--text);
+    line-height: 1.2;
+    word-break: break-all;
+  }
+  .hero-price small { font-size: 15px; font-weight: 700; color: var(--muted); margin-left: 5px; }
+  .hero-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .hero-sub b { color: var(--text); }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .hero-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .hero-stat .k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-stat .v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid { grid-template-columns: 0.95fr 1.05fr; align-items: start; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .section-title.sub-title { margin-top: 16px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label.field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  label.field-label .hint {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: right;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--accent); }
+  input.money {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 800;
+    text-align: right;
+    padding: 11px 12px;
+  }
+
+  .with-unit {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .unit-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    padding: 9px 11px;
+    border-radius: 10px;
+    white-space: nowrap;
+    min-width: 46px;
+    text-align: center;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 460px) {
+    .split { grid-template-columns: 1fr; }
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-btn {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--muted);
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.3;
+    transition: all .15s ease;
+  }
+  .seg-btn small { display: block; font-size: 10.5px; font-weight: 600; opacity: .85; }
+  .seg-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+  .seg-btn.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  /* 결과 목록 */
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--muted); font-weight: 600; min-width: 0; }
+  .row .k small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .row .v {
+    font-family: var(--mono);
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .row .v em {
+    font-style: normal;
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .row.total {
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+  .row.total .k { color: var(--text); font-weight: 800; }
+  .row.total .v { color: var(--accent-text); font-size: 15px; }
+  .v.up { color: var(--up); }
+  .v.down { color: var(--down); }
+
+  .note-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .note-box b { color: inherit; }
+  .note-soft {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--card-sub);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .note-soft b { color: var(--text); }
+
+  /* 슬라이더 */
+  .range-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    gap: 10px;
+    align-items: center;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 22px;
+  }
+  input[type="range"][disabled] { opacity: .45; }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--accent-text);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { border-color: var(--accent); }
+
+  .blog-foot {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .blog-foot .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .blog-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .blog-foot a.ghost {
+    background: var(--card-sub);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .blog-foot a:hover { opacity: 0.88; }
+
+  .guide {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .guide h2 {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 6px;
+  }
+  .guide p { margin: 0 0 8px; }
+  .guide b { color: var(--text); }
+
+  @media (max-width: 420px) {
+    .wrap { padding: 12px 12px calc(26px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 19px; }
+    .hero-price { font-size: 25px; }
+    .hero-stat .v { font-size: 11.5px; }
+    .tab { font-size: 12px; padding: 8px 10px; }
+    .range-row { grid-template-columns: minmax(0, 1fr) 112px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <a class="backlink" href="../">← 생활 계산기 툴박스</a>
+    <div class="badge-row">
+      <span class="badge">📈 US STOCK</span>
+      <span class="badge badge-teal">기본공제 250만 원</span>
+      <span class="badge badge-teal">양도세 22%</span>
+    </div>
+    <h1>미국주식 양도세·물타기 계산기</h1>
+    <p class="sub">올해 판 미국주식 세금부터 물타기 평단가, 환율까지 반영한 실제 원화 수익률까지 한 화면에서 계산합니다.</p>
+  </div>
+
+  <!-- 적용 환율 -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span class="dot loading" id="rateDot" aria-hidden="true"></span>
+      <span class="status-text">적용 환율 1 USD =</span>
+      <input type="text" class="rate-input" id="globalRate" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="적용 환율(원/달러)" value="1,450.00">
+      <span class="status-text"><b>원</b></span>
+    </div>
+    <div class="rate-right">
+      <span class="rate-meta" id="rateMeta">환율을 불러오는 중…</span>
+      <button type="button" class="refresh" id="rateBtn" aria-label="실시간 환율 새로고침">
+        <span aria-hidden="true">↻</span> 실시간 환율
+      </button>
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs" role="tablist" aria-label="계산기 선택">
+    <button type="button" class="tab active" role="tab" id="tabBtnTax" aria-selected="true" aria-controls="panelTax" data-tab="tax"><span class="n">1</span>양도소득세</button>
+    <button type="button" class="tab" role="tab" id="tabBtnAvg" aria-selected="false" aria-controls="panelAvg" data-tab="avg"><span class="n">2</span>물타기·평단가</button>
+    <button type="button" class="tab" role="tab" id="tabBtnFx" aria-selected="false" aria-controls="panelFx" data-tab="fx"><span class="n">3</span>주가+환율 수익률</button>
+  </div>
+
+  <!-- ===== 탭 1: 양도소득세 ===== -->
+  <section class="panel" id="panelTax" role="tabpanel" aria-labelledby="tabBtnTax">
+    <div class="result-hero">
+      <div class="hero-label"><span>예상 양도소득세 (소득세+지방소득세)</span></div>
+      <div class="hero-price" id="taxHero">—</div>
+      <div class="hero-sub" id="taxHeroSub">값을 입력하면 바로 계산됩니다.</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="k">과세표준</span><span class="v" id="taxStatTaxable">—</span></div>
+        <div class="hero-stat"><span class="k">실효세율</span><span class="v" id="taxStatEff">—</span></div>
+        <div class="hero-stat"><span class="k">세후 실수령</span><span class="v" id="taxStatAfter">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <p class="section-title">1. 올해 실현 손익</p>
+
+        <div class="field">
+          <label class="field-label">입력 방식 <span class="hint">원화로 바로 넣거나, 달러로 넣고 환율 적용</span></label>
+          <div class="seg" id="taxModeSeg" role="group" aria-label="실현 손익 입력 방식">
+            <button type="button" class="seg-btn on" data-mode="krw">원화로 입력<small>계산된 원화 금액</small></button>
+            <button type="button" class="seg-btn" data-mode="usd">달러로 입력<small>매도 환율 적용</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="taxGain">올해 실현 수익 <span class="hint">판 종목의 이익 합계</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="taxGain" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="올해 실현 수익">
+            <span class="unit-tag" id="taxGainUnit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="taxLoss">실현 손실 <span class="hint">손익통산 · 없으면 0</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="taxLoss" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="실현 손실">
+            <span class="unit-tag" id="taxLossUnit">원</span>
+          </div>
+        </div>
+
+        <div class="field" id="taxSellField" hidden>
+          <label class="field-label" for="taxSellRate">매도 환율 <span class="hint">원/$ · 위 적용 환율과 같은 값</span></label>
+          <div class="with-unit">
+            <input type="text" id="taxSellRate" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="매도 환율(원/달러)">
+            <span class="unit-tag">원/$</span>
+          </div>
+        </div>
+
+        <div class="note-soft">
+          <b>손익통산</b> — 올해 이익 난 종목과 손실 난 종목을 합쳐 계산합니다. 해외주식 손실은 해외주식 이익과만 통산되고, 남은 손실은 다음 해로 넘어가지 않습니다(이월공제 없음).
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-title">2. 세금 계산 내역</p>
+        <div class="rows">
+          <div class="row"><span class="k">실현 수익 합계</span><span class="v" id="taxRowGain">—</span></div>
+          <div class="row"><span class="k">− 실현 손실 (통산)</span><span class="v" id="taxRowLoss">—</span></div>
+          <div class="row total"><span class="k">차감 후 양도차익</span><span class="v" id="taxRowNet">—</span></div>
+          <div class="row"><span class="k">− 기본공제 <small>해외주식 연 250만 원</small></span><span class="v" id="taxRowDeduct">—</span></div>
+          <div class="row total"><span class="k">과세표준</span><span class="v" id="taxRowTaxable">—</span></div>
+          <div class="row"><span class="k">소득세 20%</span><span class="v" id="taxRowIncome">—</span></div>
+          <div class="row"><span class="k">지방소득세 2%</span><span class="v" id="taxRowLocal">—</span></div>
+          <div class="row"><span class="k">남은 기본공제 <small>공제 여력이 남았을 때</small></span><span class="v" id="taxRowLeft">—</span></div>
+        </div>
+        <div class="note-soft" id="taxNote">해외주식 양도소득은 연 250만 원을 빼고 22%(소득세 20% + 지방소득세 2%)로 계산합니다. 실제 세액은 증권사·세무 전문가 확인을 권합니다.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <p class="section-title">3. 연말 절세 시뮬레이터 — 손절하면 세금이 얼마나 줄까?</p>
+
+      <div class="field">
+        <label class="field-label" for="taxLossStock">평가손실 종목의 평가손실액 <span class="hint">아직 팔지 않은 손실</span></label>
+        <div class="with-unit">
+          <input type="text" class="money" id="taxLossStock" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="평가손실 종목의 평가손실액">
+          <span class="unit-tag">원</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="taxHarvest">올해 추가로 손절할 금액 <span class="hint" id="taxHarvestHint">슬라이더 또는 직접 입력</span></label>
+        <div class="range-row">
+          <input type="range" id="taxHarvestRange" min="0" max="0" step="10000" value="0" aria-label="추가 손절 금액 슬라이더">
+          <input type="text" class="money" id="taxHarvest" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 손절 금액" style="padding:8px 10px;font-size:13px">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="mini-btn" id="taxHarvestFull">전액 손절로 보기</button>
+          <button type="button" class="mini-btn" id="taxHarvestReset">0으로 초기화</button>
+        </div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><span class="k">지금 상태 세금</span><span class="v" id="simBefore">—</span></div>
+        <div class="row"><span class="k">손절 후 세금</span><span class="v" id="simAfter">—</span></div>
+        <div class="row total"><span class="k">줄어드는 세금</span><span class="v" id="simSaved">—</span></div>
+        <div class="row"><span class="k">확정되는 손실 <small>손절하면 실제로 잃는 금액</small></span><span class="v" id="simRealLoss">—</span></div>
+      </div>
+      <div class="note-box" id="simNote">세금이 줄어도 손실은 그대로 남습니다. 줄어드는 세금은 확정 손실의 최대 22%뿐이니, 세금만 보고 손절하지 마세요.</div>
+    </div>
+  </section>
+
+  <!-- ===== 탭 2: 물타기·평단가 ===== -->
+  <section class="panel" id="panelAvg" role="tabpanel" aria-labelledby="tabBtnAvg" hidden>
+    <div class="result-hero">
+      <div class="hero-label"><span>물타기 후 새 평균단가</span></div>
+      <div class="hero-price" id="avgHero">—</div>
+      <div class="hero-sub" id="avgHeroSub">현재 보유와 추가 매수를 넣으면 바로 계산됩니다.</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="k">총 보유 수량</span><span class="v" id="avgStatQty">—</span></div>
+        <div class="hero-stat"><span class="k">총 매수금액</span><span class="v" id="avgStatCost">—</span></div>
+        <div class="hero-stat"><span class="k">본전까지</span><span class="v" id="avgStatNeed">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <p class="section-title">1. 현재 보유</p>
+        <div class="field">
+          <label class="field-label" for="avgQty">보유 수량 <span class="hint">주</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="avgQty" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="보유 수량">
+            <span class="unit-tag">주</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="avgPrice">평균 매수단가 <span class="hint">현재 평단</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="avgPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="평균 매수단가(달러)">
+            <span class="unit-tag">$</span>
+          </div>
+        </div>
+
+        <p class="section-title sub-title">2. 추가 매수</p>
+        <div class="field">
+          <label class="field-label">추가 매수 방식</label>
+          <div class="seg" id="avgModeSeg" role="group" aria-label="추가 매수 입력 방식">
+            <button type="button" class="seg-btn on" data-mode="qty">수량으로 입력<small>몇 주 살지</small></button>
+            <button type="button" class="seg-btn" data-mode="amount">투자금액으로<small>얼마어치 살지</small></button>
+          </div>
+        </div>
+
+        <div class="field" id="avgAddQtyField">
+          <label class="field-label" for="avgAddQty">추가 매수 수량 <span class="hint">주</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="avgAddQty" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 매수 수량">
+            <span class="unit-tag">주</span>
+          </div>
+        </div>
+
+        <div class="field" id="avgAddAmtField" hidden>
+          <label class="field-label" for="avgAddAmt">추가 투자금액 <span class="hint">수량은 단가로 자동 환산</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="avgAddAmt" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 투자금액(달러)">
+            <span class="unit-tag">$</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="avgAddPrice">추가 매수단가 <span class="hint">지금 살 가격</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="avgAddPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 매수단가(달러)">
+            <span class="unit-tag">$</span>
+          </div>
+        </div>
+
+        <p class="section-title sub-title">3. 현재 주가 · 목표 매도가 <span style="text-transform:none;font-weight:500">(선택)</span></p>
+        <div class="split">
+          <div class="field">
+            <label class="field-label" for="avgCur">현재 주가</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="avgCur" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재 주가(달러)">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="avgTarget">목표 매도가</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="avgTarget" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="목표 매도가(달러)">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-title">계산 결과</p>
+        <div class="rows">
+          <div class="row total"><span class="k">새 평균단가</span><span class="v" id="avgRowNew">—</span></div>
+          <div class="row"><span class="k">기존 평단 → 새 평단</span><span class="v" id="avgRowChange">—</span></div>
+          <div class="row"><span class="k">총 보유 수량 <small>기존 + 추가</small></span><span class="v" id="avgRowQty">—</span></div>
+          <div class="row"><span class="k">추가 매수 수량 <small>투자금액 ÷ 단가</small></span><span class="v" id="avgRowAddQty">—</span></div>
+          <div class="row"><span class="k">총 매수금액 (달러)</span><span class="v" id="avgRowCostUsd">—</span></div>
+          <div class="row"><span class="k">총 매수금액 (원화)</span><span class="v" id="avgRowCostKrw">—</span></div>
+          <div class="row total"><span class="k">본전까지 필요한 상승률 <small>현재 주가 기준</small></span><span class="v" id="avgRowNeed">—</span></div>
+          <div class="row"><span class="k">목표가 도달 시 수익금 <small>새 평단 · 전량 매도</small></span><span class="v" id="avgRowTargetProfit">—</span></div>
+          <div class="row"><span class="k">목표가 도달 시 수익률</span><span class="v" id="avgRowTargetPct">—</span></div>
+          <div class="row"><span class="k">현재가 평가손익 <small>새 평단 대비</small></span><span class="v" id="avgRowCurPl">—</span></div>
+        </div>
+        <div class="note-box">
+          <b>물타기는 손실을 키울 수 있습니다.</b> 평단이 내려가도 주가가 계속 빠지면 손실 금액은 커집니다. 추가 매수 전에 <b>본전까지 필요한 상승률</b>과 <b>총 투입금</b>을 꼭 확인하세요.
+        </div>
+        <div class="note-soft" id="avgNote">
+          원화 금액은 위 <b>적용 환율</b>로 환산한 참고값입니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 탭 3: 주가 + 환율 ===== -->
+  <section class="panel" id="panelFx" role="tabpanel" aria-labelledby="tabBtnFx" hidden>
+    <div class="result-hero">
+      <div class="hero-label"><span>실제 원화 기준 총 수익률</span></div>
+      <div class="hero-price" id="fxHero">—</div>
+      <div class="hero-sub" id="fxHeroSub">매수·매도 시점의 주가와 환율을 넣으면 원화 수익이 나옵니다.</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="k">주가 수익률</span><span class="v" id="fxStatStock">—</span></div>
+        <div class="hero-stat"><span class="k">환율 변동률</span><span class="v" id="fxStatFx">—</span></div>
+        <div class="hero-stat"><span class="k">원화 수익금</span><span class="v" id="fxStatProfit">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <p class="section-title">1. 매수할 때</p>
+        <div class="split">
+          <div class="field">
+            <label class="field-label" for="fxBuyPrice">매수 주가</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="fxBuyPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="매수 주가(달러)">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fxBuyRate">매수 환율</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="fxBuyRate" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="매수 환율(원/달러)">
+              <span class="unit-tag">원/$</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-title sub-title">2. 지금 / 매도할 때</p>
+        <div class="split">
+          <div class="field">
+            <label class="field-label" for="fxSellPrice">현재(매도) 주가</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="fxSellPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재 또는 매도 주가(달러)">
+              <span class="unit-tag">$</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fxSellRate">현재(매도) 환율</label>
+            <div class="with-unit">
+              <input type="text" class="money" id="fxSellRate" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재 또는 매도 환율(원/달러)">
+              <span class="unit-tag">원/$</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="refresh" id="fxFetchBtn" style="width:100%;justify-content:center;padding:8px 12px">
+          <span aria-hidden="true">↻</span> 현재 환율 불러오기
+        </button>
+        <div class="rate-meta" id="fxFetchMeta" style="margin-top:6px;text-align:center"></div>
+
+        <p class="section-title sub-title">3. 수량</p>
+        <div class="field">
+          <label class="field-label" for="fxQty">보유(매도) 수량 <span class="hint">수익금 계산용</span></label>
+          <div class="with-unit">
+            <input type="text" class="money" id="fxQty" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="보유 수량">
+            <span class="unit-tag">주</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-title">계산 결과</p>
+        <div class="rows">
+          <div class="row"><span class="k">달러 기준 주가 수익률</span><span class="v" id="fxRowStock">—</span></div>
+          <div class="row"><span class="k">환율 변동률</span><span class="v" id="fxRowFx">—</span></div>
+          <div class="row total"><span class="k">원화 기준 총 수익률</span><span class="v" id="fxRowTotal">—</span></div>
+          <div class="row"><span class="k">투자 원금 <small>매수 주가 × 매수 환율 × 수량</small></span><span class="v" id="fxRowPrincipal">—</span></div>
+          <div class="row"><span class="k">회수 금액 <small>매도 주가 × 매도 환율 × 수량</small></span><span class="v" id="fxRowProceeds">—</span></div>
+          <div class="row total"><span class="k">원화 수익금</span><span class="v" id="fxRowProfit">—</span></div>
+          <div class="row"><span class="k">달러 수익금</span><span class="v" id="fxRowProfitUsd">—</span></div>
+          <div class="row"><span class="k">환율 효과만 <small>주가가 그대로였다면</small></span><span class="v" id="fxRowFxEffect">—</span></div>
+        </div>
+        <div class="note-soft">
+          원화 수익률은 <b>주가 수익률 × 환율 변동</b>이 함께 반영된 값입니다. 주가가 올라도 환율이 내리면 원화 수익은 줄어들고, 반대로 주가가 제자리여도 환율이 오르면 원화 수익이 날 수 있습니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="guide">
+    <h2>이렇게 씁니다</h2>
+    <p><b>양도소득세</b> — 미국주식을 팔아 생긴 이익은 1년 단위로 합산해 다음 해 5월에 신고합니다. 해외주식 기본공제 <b>250만 원</b>을 빼고 <b>소득세 20% + 지방소득세 2% = 22%</b>를 냅니다. 예를 들어 양도차익이 1,000만 원이면 과세표준 750만 원, 세금은 165만 원입니다.</p>
+    <p><b>손익통산</b> — 같은 해에 번 종목과 잃은 종목을 합쳐 계산합니다. 해외주식 손실은 해외주식 이익과만 통산되고, 통산하고 남은 손실은 다음 해로 넘어가지 않습니다. 그래서 <b>연말에 손실 종목을 정리하는 것</b>이 그해 세금에 영향을 줍니다.</p>
+    <p><b>절세 시뮬레이터</b> — 아직 팔지 않은 평가손실 종목을 올해 추가로 손절하면 과세표준이 줄어 세금이 줄어듭니다. 다만 줄어드는 세금은 확정 손실의 22%까지이므로, 손실이 더 크면 손절이 오히려 불리합니다. 슬라이더로 얼마나 줄어드는지 먼저 확인해 보세요.</p>
+    <p><b>물타기·평단가</b> — 추가 매수 후 새 평균단가와 <b>본전까지 필요한 상승률</b>을 보여 줍니다. 물타기는 평단을 낮추지만 하락이 계속되면 손실 금액을 키우므로, 총 투입금과 본전 상승률을 함께 보세요.</p>
+    <p><b>주가+환율 수익률</b> — 미국주식의 원화 수익은 주가와 환율이 함께 결정합니다. 매수·매도 시점의 환율을 넣으면 실제 원화로 얼마를 벌었는지 나옵니다. 환율은 위 적용 환율 칸에서 직접 바꾸거나 <b>실시간 환율</b>로 불러올 수 있습니다.</p>
+    <p><b>참고용 계산입니다.</b> 세율·공제·환율은 개인 상황과 연도에 따라 달라질 수 있으니, 실제 신고 전에는 증권사 안내와 국세청 기준을 확인하세요.</p>
+  </div>
+
+  <footer class="blog-foot">
+    <span>📈 느린작가의 웹툴 · 미국주식 양도세·물타기 계산기</span>
+    <div class="links">
+      <a href="https://run7.tistory.com/category/Market%20%26%20Economy" target="_blank" rel="noopener">느린작가 블로그(Market &amp; Economy) 바로가기 →</a>
+      <a class="ghost" href="../">툴박스 전체 보기</a>
+    </div>
+  </footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "미국주식 양도세·물타기·수익률 계산기",
+  "url": "https://kcm1669.github.io/tesla-calc/us-stock/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (웹 브라우저)",
+  "inLanguage": "ko",
+  "description": "미국주식 양도소득세(해외주식 기본공제 250만 원, 소득세 20%+지방소득세 2%)를 손익통산으로 계산하고, 연말 손절 절세 시뮬레이터, 물타기 새 평균단가와 본전까지 필요한 상승률, 주가와 환율을 함께 반영한 원화 수익률을 제공하는 무료 웹 계산기.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "author": { "@type": "Person", "name": "느린작가" }
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  var $ = function(id) { return document.getElementById(id); };
+  var DEDUCTION = 2500000;       // 해외주식 기본공제
+  var INCOME_RATE = 0.20;        // 소득세
+  var LOCAL_RATE = 0.02;         // 지방소득세
+
+  var state = {
+    rate: 1450,
+    tax: { mode: 'krw', gain: 10000000, loss: 0, lossStock: 3000000, harvest: 1500000 },
+    avg: { qty: 100, price: 200, mode: 'qty', addQty: 50, addAmt: 10000, addPrice: 150, cur: 160, target: 190 },
+    fx:  { qty: 1, buyPrice: 200, buyRate: 1400, sellPrice: 230, sellRate: 1470 }
+  };
+
+  /* ---------- 숫자 도우미 ---------- */
+  function parseNum(txt) {
+    if (txt == null) return NaN;
+    var t = String(txt).replace(/,/g, '').replace(/\s+/g, '').replace(/[$\uFF04\u2212\u2013]/g, '').replace(/원|\$|주/g, '');
+    if (t === '' || t === '-' || t === '.') return NaN;
+    var n = parseFloat(t);
+    return isFinite(n) ? n : NaN;
+  }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function round0(n) { return Math.round(n); }
+  function comma(n) {
+    var neg = n < 0;
+    var s = Math.abs(n).toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+    return (neg ? '-' : '') + s;
+  }
+  function comma2(n) {
+    var neg = n < 0;
+    var s = Math.abs(n).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? '-' : '') + s;
+  }
+  function fmtWon(n) { return comma(n) + '원'; }
+  function fmtUsd(n) { return '$' + comma2(n); }
+  function fmtPct(n, dp) {
+    if (n == null || !isFinite(n)) return '—';
+    var d = (dp == null) ? 2 : dp;
+    return (n > 0 ? '+' : '') + n.toFixed(d) + '%';
+  }
+  function signClass(n) { return n > 0 ? ' up' : (n < 0 ? ' down' : ''); }
+  function v(id, txt, num) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = txt;
+    if (num !== undefined && isFinite(num)) el.className = 'v' + signClass(num);
+  }
+  function bindInput(id, apply, dec) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', function() {
+      var n = parseNum(el.value);
+      apply(isFinite(n) ? n : 0);
+      render();
+    });
+    el.addEventListener('blur', function() {
+      var n = parseNum(el.value);
+      if (!isFinite(n)) return;
+      var d = (typeof dec === 'function') ? dec() : dec;
+      el.value = (d === 0) ? comma(round0(n)) : comma2(n);
+    });
+  }
+  function qtyText(n) {
+    if (!isFinite(n)) return '—';
+    return (Math.abs(n - Math.round(n)) < 0.0001) ? comma(Math.round(n)) : comma2(n);
+  }
+
+  /* ---------- 적용 환율 ---------- */
+  var rateTouched = false;
+
+  function setGlobalRate(r, meta) {
+    if (!isFinite(r) || r <= 0) return;
+    state.rate = r;
+    var gi = $('globalRate');
+    if (document.activeElement !== gi) gi.value = comma2(r);
+    var ts = $('taxSellRate');
+    if (ts && document.activeElement !== ts) ts.value = comma2(r);
+    if (meta) $('rateMeta').textContent = meta;
+    render();
+  }
+
+  function loadLiveRate(opts) {
+    opts = opts || {};
+    var btn = opts.btn, dot = opts.dot, metaId = opts.meta;
+    var dotEl = $(dot), metaEl = $(metaId), btnEl = btn ? $(btn) : null;
+    if (dotEl) { dotEl.className = 'dot loading'; }
+    if (metaEl) metaEl.textContent = '실시간 환율을 불러오는 중…';
+    if (btnEl) btnEl.disabled = true;
+
+    fetch('https://open.er-api.com/v6/latest/KRW', { cache: 'no-store' })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || !data.rates || !data.rates.USD) throw new Error('rate missing');
+        var krwPerUsd = 1 / data.rates.USD;
+        if (!isFinite(krwPerUsd) || krwPerUsd <= 0) throw new Error('bad rate');
+        var when = data.time_last_update_utc || '';
+        var day = when ? String(when).split(' ').slice(0, 4).join(' ') : '';
+        var meta = (day ? day + ' UTC 기준' : '실시간') + ' · ExchangeRate-API';
+        if (opts.target === 'fx') {
+          state.fx.sellRate = Math.round(krwPerUsd * 100) / 100;
+          var el = $('fxSellRate');
+          if (el) el.value = comma2(state.fx.sellRate);
+          if (metaEl) metaEl.textContent = '현재 환율 ' + comma2(state.fx.sellRate) + '원/$ · ' + meta;
+          render();
+        } else {
+          setGlobalRate(round2(krwPerUsd), meta);
+        }
+        if (dotEl) dotEl.className = 'dot live';
+      })
+      .catch(function() {
+        if (dotEl) dotEl.className = 'dot error';
+        if (metaEl) {
+          if (opts.target === 'fx') metaEl.textContent = '환율을 불러오지 못했습니다. 직접 입력하세요.';
+          else metaEl.textContent = '환율을 불러오지 못했습니다. 위 칸에 직접 입력하세요.';
+        }
+      })
+      .then(function() { if (btnEl) btnEl.disabled = false; });
+  }
+
+  /* ---------- 탭 1: 양도소득세 ---------- */
+  function taxCalc() {
+    var s = state.tax;
+    var r = state.rate || 0;
+    var gainKrw = s.mode === 'usd' ? s.gain * r : s.gain;
+    var lossKrw = s.mode === 'usd' ? s.loss * r : s.loss;
+    var net = gainKrw - lossKrw;
+    var taxable = Math.max(0, net - DEDUCTION);
+    var income = taxable * INCOME_RATE;
+    var local = taxable * LOCAL_RATE;
+    var tax = income + local;
+    var after = net - tax;
+    var eff = gainKrw > 0 ? (tax / gainKrw) * 100 : 0;
+    var left = Math.max(0, DEDUCTION - Math.max(0, net));
+
+    var harvest = Math.min(Math.max(0, s.harvest), Math.max(0, s.lossStock));
+    var net2 = net - harvest;
+    var taxable2 = Math.max(0, net2 - DEDUCTION);
+    var tax2 = taxable2 * (INCOME_RATE + LOCAL_RATE);
+    var saved = tax - tax2;
+
+    return {
+      gainKrw: gainKrw, lossKrw: lossKrw, net: net, taxable: taxable,
+      income: income, local: local, tax: tax, after: after, eff: eff, left: left,
+      harvest: harvest, tax2: tax2, saved: saved
+    };
+  }
+
+  function renderTax() {
+    var s = state.tax, c = taxCalc();
+
+    $('taxGainUnit').textContent = s.mode === 'usd' ? '$' : '원';
+    $('taxLossUnit').textContent = s.mode === 'usd' ? '$' : '원';
+    $('taxSellField').hidden = (s.mode !== 'usd');
+
+    var gainLabel = s.mode === 'usd' ? fmtUsd(c.gainKrw / (state.rate || 1)) : fmtWon(c.gainKrw);
+    $('taxHero').textContent = fmtWon(c.tax);
+    var subTxt;
+    if (c.net < 0) {
+      subTxt = '손실이 더 커서 낼 세금이 없습니다. 남은 손실은 다음 해로 이월되지 않습니다.';
+    } else if (c.tax <= 0) {
+      subTxt = '양도차익 ' + fmtWon(c.net) + ' — 기본공제 250만 원 이하라 세금이 없습니다.';
+    } else {
+      subTxt = '양도차익 ' + fmtWon(c.net) + ' · 실효세율 ' + fmtPct(c.eff) + ' · 세후 실수령 ' + fmtWon(c.after);
+    }
+    $('taxHeroSub').textContent = subTxt;
+
+    $('taxStatTaxable').textContent = fmtWon(c.taxable);
+    $('taxStatEff').textContent = c.gainKrw > 0 ? fmtPct(c.eff) : '—';
+    $('taxStatAfter').textContent = fmtWon(c.after);
+
+    v('taxRowGain', gainLabel);
+    v('taxRowLoss', '− ' + (s.mode === 'usd' ? fmtUsd(c.lossKrw / (state.rate || 1)) : fmtWon(c.lossKrw)));
+    v('taxRowNet', fmtWon(c.net), c.net);
+    v('taxRowDeduct', '− ' + fmtWon(Math.min(DEDUCTION, Math.max(0, c.net))));
+    v('taxRowTaxable', fmtWon(c.taxable));
+    v('taxRowIncome', fmtWon(c.income));
+    v('taxRowLocal', fmtWon(c.local));
+    v('taxRowLeft', c.left > 0 ? fmtWon(c.left) : '0원 (공제 소진)');
+
+    var noteEl = $('taxNote');
+    if (c.tax <= 0) {
+      if (c.net > 0) {
+        noteEl.innerHTML = '<b>세금 0원</b> — 양도차익 ' + fmtWon(c.net) + '이 기본공제 250만 원을 넘지 않습니다. 공제 여력이 ' + fmtWon(c.left) + ' 남아 있어, 이 안에서 더 이익을 실현해도 세금이 붙지 않습니다.';
+      } else {
+        noteEl.innerHTML = '<b>세금 0원</b> — 실현 손실이 수익보다 큽니다. 해외주식 손실은 다음 해로 이월되지 않으니, 같은 해 다른 해외주식 수익과 통산해 두는 것이 좋습니다.';
+      }
+    } else {
+      noteEl.innerHTML = '과세표준 ' + fmtWon(c.taxable) + '에 <b>22%</b>(소득세 20% + 지방소득세 2%)를 적용했습니다. 기본공제 250만 원은 자동 차감됩니다.';
+    }
+
+    /* 시뮬레이터 */
+    var ls = Math.max(0, s.lossStock);
+    var range = $('taxHarvestRange');
+    var num = $('taxHarvest');
+    var step = Math.max(10000, Math.round(ls / 200 / 10000) * 10000);
+    range.max = String(ls);
+    range.step = String(step);
+    range.disabled = ls <= 0;
+    if (document.activeElement !== range) range.value = String(c.harvest);
+    if (document.activeElement !== num) num.value = c.harvest > 0 ? comma(c.harvest) : '0';
+
+    v('simBefore', fmtWon(c.tax));
+    v('simAfter', fmtWon(c.tax2));
+    v('simSaved', '-' + fmtWon(c.saved));
+    v('simRealLoss', (c.harvest > 0 ? '−' : '') + fmtWon(c.harvest));
+
+    var sn = $('simNote');
+    if (ls <= 0) {
+      sn.innerHTML = '평가손실 종목의 <b>평가손실액</b>을 넣으면, 손절 금액에 따라 세금이 얼마나 줄어드는지 슬라이더로 볼 수 있습니다.';
+    } else if (c.tax <= 0) {
+      sn.innerHTML = '지금은 낼 세금이 없어서 손절해도 <b>줄어드는 세금이 없습니다</b>. 손실만 확정되니 손절은 세금 목적이 아니라 투자 판단으로 하세요.';
+    } else if (c.saved > 0) {
+      sn.innerHTML = '손절 ' + fmtWon(c.harvest) + '으로 세금이 <b>' + fmtWon(c.saved) + '</b> 줄어듭니다. 하지만 확정 손실은 ' + fmtWon(c.harvest) + ' — 세금 절감은 손실의 22%뿐입니다.';
+    } else {
+      sn.innerHTML = '슬라이더를 움직이면 추가 손절 금액에 따라 줄어드는 세금이 계산됩니다.';
+    }
+  }
+
+  function setTaxMode(m) {
+    var s = state.tax;
+    if (m === s.mode) return;
+    var r = state.rate || 1;
+    if (m === 'usd') {
+      s.gain = round2(s.gain / r);
+      s.loss = round2(s.loss / r);
+    } else {
+      s.gain = round0(s.gain * r);
+      s.loss = round0(s.loss * r);
+    }
+    s.mode = m;
+    $('taxGain').value = (m === 'usd') ? comma2(s.gain) : comma(s.gain);
+    $('taxLoss').value = (m === 'usd') ? comma2(s.loss) : comma(s.loss);
+    Array.prototype.forEach.call($('taxModeSeg').querySelectorAll('.seg-btn'), function(b) {
+      var on = b.getAttribute('data-mode') === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    render();
+  }
+
+  /* ---------- 탭 2: 물타기 ---------- */
+  function avgCalc() {
+    var s = state.avg;
+    var q1 = Math.max(0, s.qty), p1 = Math.max(0, s.price);
+    var p2 = Math.max(0, s.addPrice);
+    var q2 = s.mode === 'qty' ? Math.max(0, s.addQty) : (p2 > 0 ? Math.max(0, s.addAmt) / p2 : 0);
+    var amt2 = q2 * p2;
+    var qty = q1 + q2;
+    var cost = q1 * p1 + amt2;
+    var avg = qty > 0 ? cost / qty : 0;
+    var cur = Math.max(0, s.cur);
+    var need = (cur > 0 && avg > 0) ? ((avg / cur) - 1) * 100 : NaN;
+    var target = Math.max(0, s.target);
+    var profitUsd = (target > 0) ? (target - avg) * qty : NaN;
+    var profitPct = (target > 0 && avg > 0) ? ((target / avg) - 1) * 100 : NaN;
+    var curPlUsd = (cur > 0 && avg > 0) ? (cur - avg) * qty : NaN;
+    var curPlPct = (cur > 0 && avg > 0) ? ((cur / avg) - 1) * 100 : NaN;
+    var changePct = (p1 > 0) ? ((avg / p1) - 1) * 100 : NaN;
+    return {
+      q2: q2, amt2: amt2, qty: qty, cost: cost, avg: avg,
+      need: need, profitUsd: profitUsd, profitPct: profitPct,
+      curPlUsd: curPlUsd, curPlPct: curPlPct, changePct: changePct
+    };
+  }
+
+  function renderAvg() {
+    var s = state.avg, c = avgCalc();
+
+    $('avgAddQtyField').hidden = (s.mode !== 'qty');
+    $('avgAddAmtField').hidden = (s.mode !== 'amount');
+
+    $('avgHero').innerHTML = fmtUsd(c.avg);
+    var sub = '총 ' + comma(c.qty) + '주 · 총 매수금액 ' + fmtUsd(c.cost) + ' (약 ' + fmtWon(c.cost * state.rate) + ')';
+    if (isFinite(c.need)) {
+      sub += ' · 본전까지 ' + fmtPct(c.need);
+    }
+    $('avgHeroSub').textContent = sub;
+
+    $('avgStatQty').textContent = comma(c.qty) + '주';
+    $('avgStatCost').textContent = fmtUsd(c.cost);
+    $('avgStatNeed').textContent = isFinite(c.need) ? fmtPct(c.need) : '—';
+
+    v('avgRowNew', fmtUsd(c.avg));
+    v('avgRowChange', fmtUsd(s.price) + ' → ' + fmtUsd(c.avg) + ' (' + fmtPct(c.changePct) + ')', c.changePct);
+    v('avgRowQty', comma(c.qty) + '주');
+    v('avgRowAddQty', qtyText(c.q2) + '주');
+    v('avgRowCostUsd', fmtUsd(c.cost));
+    v('avgRowCostKrw', fmtWon(c.cost * state.rate));
+    v('avgRowNeed', isFinite(c.need) ? fmtPct(c.need) + ' (' + fmtUsd(c.avg) + '까지)' : '현재 주가를 넣어 주세요');
+    if (isFinite(c.profitUsd)) {
+      v('avgRowTargetProfit', fmtUsd(c.profitUsd) + ' (약 ' + fmtWon(c.profitUsd * state.rate) + ')', c.profitUsd);
+      v('avgRowTargetPct', fmtPct(c.profitPct), c.profitPct);
+    } else {
+      v('avgRowTargetProfit', '목표 매도가를 넣어 주세요');
+      v('avgRowTargetPct', '—');
+    }
+    if (isFinite(c.curPlUsd)) {
+      v('avgRowCurPl', fmtUsd(c.curPlUsd) + ' (' + fmtPct(c.curPlPct) + ')', c.curPlUsd);
+    } else {
+      v('avgRowCurPl', '현재 주가를 넣어 주세요');
+    }
+
+    $('avgNote').innerHTML = '원화 금액은 적용 환율 <b>' + comma2(state.rate) + '원/$</b>로 환산한 참고값입니다. 위쪽 적용 환율 칸에서 바꿀 수 있습니다.';
+  }
+
+  function setAvgMode(m) {
+    var s = state.avg;
+    if (m === s.mode) return;
+    if (m === 'amount' && s.addPrice > 0) {
+      s.addAmt = round2(s.addQty * s.addPrice);
+      $('avgAddAmt').value = comma2(s.addAmt);
+    } else if (m === 'qty' && s.addPrice > 0) {
+      s.addQty = round2(s.addAmt / s.addPrice);
+      $('avgAddQty').value = comma2(s.addQty);
+    }
+    s.mode = m;
+    Array.prototype.forEach.call($('avgModeSeg').querySelectorAll('.seg-btn'), function(b) {
+      var on = b.getAttribute('data-mode') === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    render();
+  }
+
+  /* ---------- 탭 3: 주가 + 환율 ---------- */
+  function fxCalc() {
+    var s = state.fx;
+    var q = Math.max(0, s.qty);
+    var bp = Math.max(0, s.buyPrice), br = Math.max(0, s.buyRate);
+    var sp = Math.max(0, s.sellPrice), sr = Math.max(0, s.sellRate);
+    var principal = bp * br * q;
+    var proceeds = sp * sr * q;
+    var profit = proceeds - principal;
+    var stockPct = bp > 0 ? ((sp / bp) - 1) * 100 : NaN;
+    var fxPct = br > 0 ? ((sr / br) - 1) * 100 : NaN;
+    var totalPct = (bp > 0 && br > 0) ? (((sp * sr) / (bp * br)) - 1) * 100 : NaN;
+    var profitUsd = (sp - bp) * q;
+    var fxEffect = (bp > 0 && br > 0) ? (bp * sr * q - bp * br * q) : NaN;
+    return {
+      principal: principal, proceeds: proceeds, profit: profit,
+      stockPct: stockPct, fxPct: fxPct, totalPct: totalPct,
+      profitUsd: profitUsd, fxEffect: fxEffect
+    };
+  }
+
+  function renderFx() {
+    var c = fxCalc();
+
+    $('fxHero').textContent = fmtPct(c.totalPct);
+    $('fxHero').style.color = c.totalPct > 0 ? 'var(--up)' : (c.totalPct < 0 ? 'var(--down)' : 'var(--text)');
+    $('fxHeroSub').textContent = '원금 ' + fmtWon(c.principal) + ' → 회수 ' + fmtWon(c.proceeds) + ' · 수익 ' + (c.profit > 0 ? '+' : '') + fmtWon(c.profit);
+
+    $('fxStatStock').textContent = fmtPct(c.stockPct);
+    $('fxStatFx').textContent = fmtPct(c.fxPct);
+    $('fxStatProfit').textContent = (c.profit > 0 ? '+' : '') + fmtWon(c.profit);
+
+    v('fxRowStock', fmtPct(c.stockPct), c.stockPct);
+    v('fxRowFx', fmtPct(c.fxPct), c.fxPct);
+    v('fxRowTotal', fmtPct(c.totalPct), c.totalPct);
+    v('fxRowPrincipal', fmtWon(c.principal));
+    v('fxRowProceeds', fmtWon(c.proceeds));
+    v('fxRowProfit', (c.profit > 0 ? '+' : '') + fmtWon(c.profit), c.profit);
+    v('fxRowProfitUsd', (c.profitUsd > 0 ? '+' : '') + fmtUsd(c.profitUsd), c.profitUsd);
+    v('fxRowFxEffect', isFinite(c.fxEffect) ? (c.fxEffect > 0 ? '+' : '') + fmtWon(c.fxEffect) : '—', c.fxEffect);
+  }
+
+  /* ---------- 전체 렌더 ---------- */
+  function render() {
+    renderTax();
+    renderAvg();
+    renderFx();
+  }
+
+  /* ---------- 탭 전환 ---------- */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  function activateTab(name) {
+    tabButtons.forEach(function(b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function(p) {
+      var on = p.id === 'panel' + name.charAt(0).toUpperCase() + name.slice(1);
+      p.hidden = !on;
+    });
+    render();
+  }
+  tabButtons.forEach(function(b) {
+    b.addEventListener('click', function() { activateTab(b.getAttribute('data-tab')); });
+  });
+
+  /* ---------- 초기값 ---------- */
+  function init() {
+    $('globalRate').value = comma2(state.rate);
+    $('taxSellRate').value = comma2(state.rate);
+
+    $('taxGain').value = comma(state.tax.gain);
+    $('taxLoss').value = comma(state.tax.loss);
+    $('taxLossStock').value = comma(state.tax.lossStock);
+    $('taxHarvest').value = comma(state.tax.harvest);
+
+    $('avgQty').value = comma(state.avg.qty);
+    $('avgPrice').value = comma2(state.avg.price);
+    $('avgAddQty').value = comma(state.avg.addQty);
+    $('avgAddAmt').value = comma(state.avg.addAmt);
+    $('avgAddPrice').value = comma2(state.avg.addPrice);
+    $('avgCur').value = comma2(state.avg.cur);
+    $('avgTarget').value = comma2(state.avg.target);
+
+    $('fxBuyPrice').value = comma2(state.fx.buyPrice);
+    $('fxBuyRate').value = comma2(state.fx.buyRate);
+    $('fxSellPrice').value = comma2(state.fx.sellPrice);
+    $('fxSellRate').value = comma2(state.fx.sellRate);
+    $('fxQty').value = comma(state.fx.qty);
+
+    /* 적용 환율 */
+    var gi = $('globalRate');
+    gi.addEventListener('input', function() {
+      var n = parseNum(gi.value);
+      if (isFinite(n) && n > 0) {
+        state.rate = n;
+        var ts = $('taxSellRate');
+        if (ts && document.activeElement !== ts) ts.value = comma2(n);
+        $('rateDot').className = 'dot';
+        render();
+      }
+    });
+    gi.addEventListener('blur', function() {
+      var n = parseNum(gi.value);
+      if (isFinite(n) && n > 0) { gi.value = comma2(n); state.rate = n; }
+      render();
+    });
+    $('rateBtn').addEventListener('click', function() {
+      loadLiveRate({ target: 'global', btn: 'rateBtn', dot: 'rateDot', meta: 'rateMeta' });
+    });
+
+    /* 탭 1 */
+    Array.prototype.forEach.call($('taxModeSeg').querySelectorAll('.seg-btn'), function(b) {
+      b.addEventListener('click', function() { setTaxMode(b.getAttribute('data-mode')); });
+    });
+    var taxDec = function() { return state.tax.mode === 'usd' ? 2 : 0; };
+    bindInput('taxGain', function(n) { state.tax.gain = n; }, taxDec);
+    bindInput('taxLoss', function(n) { state.tax.loss = n; }, taxDec);
+    var tsr = $('taxSellRate');
+    tsr.addEventListener('input', function() {
+      var n = parseNum(tsr.value);
+      if (isFinite(n) && n > 0) {
+        state.rate = n;
+        var g = $('globalRate');
+        if (document.activeElement !== g) g.value = comma2(n);
+        render();
+      }
+    });
+    tsr.addEventListener('blur', function() {
+      var n = parseNum(tsr.value);
+      if (isFinite(n) && n > 0) { tsr.value = comma2(n); state.rate = n; }
+      render();
+    });
+
+    var lsEl = $('taxLossStock');
+    lsEl.addEventListener('input', function() {
+      var n = parseNum(lsEl.value);
+      state.tax.lossStock = isFinite(n) ? Math.max(0, n) : 0;
+      if (state.tax.harvest > state.tax.lossStock) state.tax.harvest = state.tax.lossStock;
+      render();
+    });
+    lsEl.addEventListener('blur', function() {
+      var n = parseNum(lsEl.value);
+      if (isFinite(n)) lsEl.value = comma(Math.max(0, n));
+    });
+
+    var range = $('taxHarvestRange');
+    range.addEventListener('input', function() {
+      state.tax.harvest = parseNum(range.value) || 0;
+      render();
+    });
+    var harvestNum = $('taxHarvest');
+    harvestNum.addEventListener('input', function() {
+      var n = parseNum(harvestNum.value);
+      state.tax.harvest = isFinite(n) ? Math.min(Math.max(0, n), state.tax.lossStock) : 0;
+      render();
+    });
+    harvestNum.addEventListener('blur', function() {
+      var n = parseNum(harvestNum.value);
+      if (isFinite(n)) harvestNum.value = comma(state.tax.harvest);
+    });
+    $('taxHarvestFull').addEventListener('click', function() {
+      state.tax.harvest = state.tax.lossStock;
+      render();
+    });
+    $('taxHarvestReset').addEventListener('click', function() {
+      state.tax.harvest = 0;
+      render();
+    });
+
+    /* 탭 2 */
+    Array.prototype.forEach.call($('avgModeSeg').querySelectorAll('.seg-btn'), function(b) {
+      b.addEventListener('click', function() { setAvgMode(b.getAttribute('data-mode')); });
+    });
+    bindInput('avgQty', function(n) { state.avg.qty = Math.max(0, n); }, 0);
+    bindInput('avgPrice', function(n) { state.avg.price = Math.max(0, n); }, 2);
+    bindInput('avgAddQty', function(n) { state.avg.addQty = Math.max(0, n); }, 2);
+    bindInput('avgAddAmt', function(n) { state.avg.addAmt = Math.max(0, n); }, 2);
+    bindInput('avgAddPrice', function(n) { state.avg.addPrice = Math.max(0, n); }, 2);
+    bindInput('avgCur', function(n) { state.avg.cur = Math.max(0, n); }, 2);
+    bindInput('avgTarget', function(n) { state.avg.target = Math.max(0, n); }, 2);
+
+    /* 탭 3 */
+    bindInput('fxBuyPrice', function(n) { state.fx.buyPrice = Math.max(0, n); }, 2);
+    bindInput('fxBuyRate', function(n) { state.fx.buyRate = Math.max(0, n); }, 2);
+    bindInput('fxSellPrice', function(n) { state.fx.sellPrice = Math.max(0, n); }, 2);
+    bindInput('fxSellRate', function(n) { state.fx.sellRate = Math.max(0, n); }, 2);
+    bindInput('fxQty', function(n) { state.fx.qty = Math.max(0, n); }, 0);
+    $('fxFetchBtn').addEventListener('click', function() {
+      loadLiveRate({ target: 'fx', btn: 'fxFetchBtn', meta: 'fxFetchMeta' });
+    });
+
+    render();
+    loadLiveRate({ target: 'global', btn: 'rateBtn', dot: 'rateDot', meta: 'rateMeta' });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

@@ -681,7 +681,7 @@
             <thead>
               <tr>
                 <th scope="col">상환 방식</th>
-                <th scope="col">첫 달 납입금</th>
+                <th scope="col" id="cmpFirstTh">첫 달 납입금</th>
                 <th scope="col">마지막 달</th>
                 <th scope="col">총 이자</th>
                 <th scope="col">총 상환금액</th>
@@ -1096,6 +1096,7 @@
       totalInterest: totalInterest,
       totalPay: P + totalInterest,
       first: rows.length ? rows[0].pay : 0,
+      regular: rows.length ? rows[Math.min(g, rows.length - 1)].pay : 0,
       last: rows.length ? rows[rows.length - 1].pay : 0,
       months: rows.length,
       grace: g
@@ -1149,17 +1150,20 @@
       bullet: amortize(L.principal, L.rate, L.termMonths, L.grace, 'bullet')
     };
 
-    var heroLabel = L.method === 'equal' ? '원리금균등 월 납입금'
-      : (L.method === 'principal' ? '원금균등 첫 달 납입금' : '만기일시 월 이자');
+    var hasGrace = (L.method !== 'bullet' && c.grace > 0);
+    var heroLabel = L.method === 'equal' ? (hasGrace ? '거치 후 월 납입금' : '원리금균등 월 납입금')
+      : (L.method === 'principal' ? (hasGrace ? '거치 후 첫 달 납입금' : '원금균등 첫 달 납입금') : '만기일시 월 이자');
     $('loanHeroLabel').textContent = heroLabel;
     $('loanHeroMethod').textContent = METHOD_LABEL[L.method];
 
-    $('loanHero').textContent = L.principal > 0 ? fmtWon(c.first) : '—';
+    $('loanHero').textContent = L.principal > 0 ? fmtWon(hasGrace ? c.regular : c.first) : '—';
     var sub = '대출 ' + fmtWon(L.principal) + ' · 연 ' + pctPlain(L.rate, 2) + ' · ' + c.months + '개월 (' + (c.months / 12 >= 1 ? (c.months / 12).toFixed(c.months % 12 === 0 ? 0 : 1) + '년)' : '') + ' · 총 이자 ' + fmtWon(c.totalInterest);
     if (L.method === 'principal') sub += ' · 마지막 달 ' + fmtWon(c.last);
     if (L.method === 'bullet') sub += ' · 만기에 원금 ' + fmtWon(L.principal) + ' 상환';
-    if (L.grace > 0 && L.method !== 'bullet') sub += ' · 거치 ' + c.grace + '개월';
+    if (L.grace > 0 && L.method !== 'bullet') sub += ' · 거치 ' + c.grace + '개월 이자 ' + fmtWon(c.first) + '씩';
     $('loanHeroSub').textContent = sub;
+
+    $('cmpFirstTh').textContent = L.grace > 0 ? '거치 후 납입금' : '첫 달 납입금';
 
     $('loanStatInterest').textContent = fmtWon(c.totalInterest);
     $('loanStatTotal').textContent = fmtWon(c.totalPay);
@@ -1173,7 +1177,7 @@
       var desc = m === 'equal' ? '매달 같은 금액' : (m === 'principal' ? '원금 일정·납입금 감소' : '이자만 내다 만기 상환');
       html += '<tr data-method="' + m + '"' + (m === L.method ? ' class="on"' : '') + '>'
         + '<td class="mname">' + METHOD_LABEL[m] + '<span>' + desc + '</span></td>'
-        + '<td class="num">' + (L.principal > 0 ? fmtWon(d.first) : '—') + '</td>'
+        + '<td class="num">' + (L.principal > 0 ? fmtWon(L.grace > 0 ? d.regular : d.first) : '—') + '</td>'
         + '<td class="num">' + (L.principal > 0 ? fmtWon(d.last) : '—') + '</td>'
         + '<td class="num">' + (L.principal > 0 ? fmtWon(d.totalInterest) : '—') + '</td>'
         + '<td class="num">' + (L.principal > 0 ? fmtWon(d.totalPay) : '—') + '</td>'
@@ -1380,12 +1384,14 @@
       origInterest: base.totalInterest,
       origPay: base.totalPay,
       origFirst: base.first,
+      origRegular: base.regular,
       origLast: base.last,
       origMethod: L.method,
       short: {
         months: shortRows.length,
         savedMonths: remaining - shortRows.length,
         newPay: shortRows.length ? shortRows[0].pay : 0,
+        perMonth: L.method === 'principal' ? (L.principal / Math.max(1, total - base.grace)) : 0,
         newLast: shortRows.length ? shortRows[shortRows.length - 1].pay : 0,
         interest: shortInterest,
         saved: base.totalInterest - shortInterest,
@@ -1415,7 +1421,7 @@
     if (c.amount <= 0) {
       sub = '중도상환 금액을 넣으면 아끼는 이자가 계산됩니다.';
     } else if (L.method === 'bullet') {
-      sub = '만기일시는 원금이 줄지 않는 구조라, 중도상환하면 남은 기간의 이자 ' + fmtWon(c.short.saved) + '가 그대로 줄어듭니다.';
+      sub = '만기일시는 원금이 줄지 않는 구조라, 중도상환하면 남은 기간의 이자 ' + fmtWon(c.short.saved) + '이 그대로 줄어듭니다.';
     } else {
       sub = c.total + '개월 대출을 ' + c.at + '개월째에 ' + fmtWon(c.amount) + ' 갚으면 총 이자 ' + fmtWon(c.origInterest) +
         ' → ' + fmtWon(c.short.interest) + ' (기간 단축 시 ' + c.short.months + '개월 만기)';
@@ -1436,7 +1442,7 @@
       rowHTML('중도상환수수료', pp.feeRate > 0 ? pctPlain(pp.feeRate, 2) + ' 적용' : '0% (입력 가능)', fmtWon(c.fee));
 
     $('prepayShortRows').innerHTML =
-      rowTotalHTML('새 월 납입금', '지금과 같은 금액 유지', fmtWon(c.short.newPay)) +
+      rowTotalHTML('새 첫 달 납입금', L.method === 'equal' ? '지금과 같은 금액 유지' : (L.method === 'principal' ? '매달 원금 ' + fmtWon(c.short.perMonth) + '씩 유지' : '만기 상환액만 줄어듭니다'), fmtWon(c.short.newPay)) +
       rowHTML('바뀐 만기', '기존 ' + c.total + '개월', (c.at + c.short.months) + '개월') +
       rowHTML('단축되는 기간', '', (c.short.savedMonths > 0 ? c.short.savedMonths + '개월' : c.amount > 0 ? '단축 없음' : '—')) +
       rowHTML('총 이자 (전체 기간)', '기존 ' + fmtWon(c.origInterest), fmtWon(c.short.interest)) +
@@ -1448,7 +1454,7 @@
       rowHTML('남은 기간', c.total + '개월 만기 유지', (c.total - c.at) + '개월') +
       rowHTML('총 이자 (전체 기간)', '기존 ' + fmtWon(c.origInterest), fmtWon(c.reduce.interest)) +
       rowTotalHTML('줄어드는 이자', '', fmtWon(c.reduce.saved), c.reduce.saved) +
-      rowHTML('월 납입금이 줄어드는 폭', '기존 첫 달 ' + fmtWon(c.origFirst) + ' 대비', fmtWon(Math.max(0, c.origFirst - c.reduce.newPay)));
+      rowHTML('월 납입금이 줄어드는 폭', '기존 첫 달 ' + fmtWon(c.origRegular) + ' 대비', fmtWon(Math.max(0, c.origRegular - c.reduce.newPay)));
 
     var note;
     if (c.amount <= 0) {
@@ -1456,7 +1462,7 @@
     } else if (L.method === 'bullet') {
       note = '만기일시상환은 원금이 줄지 않아 중도상환 효과가 가장 큽니다. 남은 ' + c.remaining + '개월 동안 ' + fmtWon(c.amount) + '에 대한 이자 <b>' + fmtWon(c.short.saved) + '</b>가 그대로 줄어듭니다.';
     } else if (c.short.saved > 0) {
-      note = fmtWon(c.amount) + '를 ' + c.at + '개월째에 갚으면 기간 단축으로 <b>' + fmtWon(c.short.saved) + '</b>, 월 납입금 감소로 <b>' + fmtWon(c.reduce.saved) + '</b>의 이자를 아낍니다. ' +
+      note = fmtWon(c.amount) + '을 ' + c.at + '개월째에 갚으면 기간 단축으로 <b>' + fmtWon(c.short.saved) + '</b>, 월 납입금 감소로 <b>' + fmtWon(c.reduce.saved) + '</b>의 이자를 아낍니다. ' +
         (c.short.saved >= c.reduce.saved ? '이자만 보면 <b>기간 단축</b>이 유리합니다.' : '이자만 보면 <b>월 납입금 감소</b>가 유리합니다.');
     } else {
       note = '중도상환 금액이 남은 원금보다 크거나 시점이 만기와 같아 줄어드는 이자가 없습니다.';

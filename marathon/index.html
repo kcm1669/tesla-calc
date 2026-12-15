@@ -591,8 +591,8 @@
       <div class="stat-grid" id="paceOut">
         <div class="stat"><span class="k">5K</span><span class="v">24:55</span></div>
         <div class="stat"><span class="k">10K</span><span class="v">49:50</span></div>
-        <div class="stat"><span class="k">하프 21.0975K</span><span class="v">1:45:07</span></div>
-        <div class="stat"><span class="k">풀코스 42.195K</span><span class="v">3:30:15</span></div>
+        <div class="stat"><span class="k">하프 21.0975K</span><span class="v">1:45:08</span></div>
+        <div class="stat"><span class="k">풀코스 42.195K</span><span class="v">3:30:16</span></div>
       </div>
 
       <div class="note-box">
@@ -621,11 +621,11 @@
             <span class="unit">시</span>
           </div>
           <div class="time-cell">
-            <input type="number" id="rM" value="49" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 분">
+            <input type="number" id="rM" value="45" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 분">
             <span class="unit">분</span>
           </div>
           <div class="time-cell">
-            <input type="number" id="rS" value="50" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 초">
+            <input type="number" id="rS" value="0" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 초">
             <span class="unit">초</span>
           </div>
         </div>
@@ -634,7 +634,7 @@
       <div class="guide-list" id="guideList"></div>
 
       <div class="note-box">
-        기록을 <b>리겔 공식</b>으로 풀코스 환산한 뒤(<span id="eqFull">3:30:15</span>) 권장 페이스를 계산한 참고치예요.
+        기록을 <b>리겔 공식</b>으로 풀코스 환산한 뒤(<span id="eqFull">3:27:01</span>) 권장 페이스를 계산한 참고치예요.
         개인차가 크니 몸 상태와 훈련량에 맞춰 조정하세요.
       </div>
     </div>
@@ -654,6 +654,7 @@
   const $ = function(id) { return document.getElementById(id); };
 
   let distKey = 'full';
+  let prevDist = 'full';
   let mode = 'even';
 
   function num(id) {
@@ -835,6 +836,16 @@
     renderGuide();
   }
 
+  // 거리 프리셋 / 기록 종목 변경 시 기본 시간 세팅
+  const GOAL_DEFAULTS = { k5: [0, 25, 0], k10: [0, 50, 0], half: [1, 50, 0], full: [3, 30, 0] };
+  const RECORD_DEFAULTS = { '5': [0, 20, 0], '10': [0, 45, 0], '21.0975': [1, 40, 0], '42.195': [3, 30, 0] };
+
+  function setTime(hId, mId, sId, vals) {
+    $(hId).value = vals[0];
+    $(mId).value = vals[1];
+    $(sId).value = vals[2];
+  }
+
   // 거리 프리셋
   const tabs = $('distTabs').querySelectorAll('.preset-tab');
   for (let i = 0; i < tabs.length; i++) {
@@ -844,6 +855,8 @@
       distKey = this.getAttribute('data-dist');
       $('customField').hidden = distKey !== 'custom';
       if (distKey === 'custom' && num('customKm') <= 0) $('customKm').value = 30;
+      if (prevDist !== distKey && GOAL_DEFAULTS[distKey]) setTime('gH', 'gM', 'gS', GOAL_DEFAULTS[distKey]);
+      prevDist = distKey;
       renderAll();
     });
   }
@@ -867,7 +880,11 @@
     el.addEventListener('input', renderAll);
     el.addEventListener('change', renderAll);
   }
-  $('recDist').addEventListener('change', renderAll);
+  $('recDist').addEventListener('change', function() {
+    const d = RECORD_DEFAULTS[this.value];
+    if (d) setTime('rH', 'rM', 'rS', d);
+    renderAll();
+  });
 
   renderAll();
 })();

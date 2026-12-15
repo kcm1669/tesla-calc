@@ -788,12 +788,13 @@
   .guide p { margin: 0 0 8px; }
   .guide b { color: var(--text); }
 
-  @media (max-width: 420px) {
+  @media (max-width: 460px) {
     .wrap { padding: 12px 12px calc(26px + env(safe-area-inset-bottom)); }
     h1 { font-size: 19px; }
     .hero-price { font-size: 25px; }
     .hero-stat .v { font-size: 11.5px; }
-    .tab { font-size: 12px; padding: 8px 10px; }
+    .tabs { flex-wrap: wrap; overflow-x: visible; }
+    .tab { flex: 1 1 calc(50% - 4px); font-size: 12px; padding: 8px 6px; }
     .range-row { grid-template-columns: minmax(0, 1fr) 112px; }
   }
 </style>
@@ -863,7 +864,7 @@
         <p class="section-title">내 보유 종목 <span class="pf-count" id="pfCount">0</span></p>
         <div class="pf-tools">
           <button type="button" class="mini-btn" id="pfCsvBtn">⬇ CSV</button>
-          <button type="button" class="mini-btn" id="pfJsonBtn">💾 JSON 백업</button>
+          <button type="button" class="mini-btn" id="pfJsonBtn">↓ JSON 백업</button>
           <button type="button" class="mini-btn" id="pfImportBtn">📂 JSON 불러오기</button>
           <input type="file" id="pfFile" accept=".json,application/json" hidden>
         </div>

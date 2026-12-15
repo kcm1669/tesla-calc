@@ -1549,7 +1549,7 @@
     var isKr = h.market === 'KR';
     var cls = isCash ? 'cash' : (isKr ? 'kr' : 'us');
     var tagCls = isCash ? 'cash' : (isKr ? 'kr' : '');
-    var tagTxt = isCash ? '현금' : (isKr ? 'KRW' : 'USD');
+    var tagTxt = isCash ? 'KRW' : (isKr ? 'KRW' : 'USD');
     var qtyTxt = isCash ? fmtWon(h.qty) : (qtyText(h.qty) + '주');
     var plCls = it.pl > 0.5 ? ' up' : (it.pl < -0.5 ? ' down' : '');
     var plTxt = (it.pl > 0 ? '+' : '') + fmtWon(it.pl) + (isFinite(it.plPct) ? ' (' + fmtPct(it.plPct) + ')' : '');
@@ -1591,10 +1591,10 @@
         diff = '목표와 거의 같음 — 조정 필요 없음';
       } else if (it.diff > 0) {
         diff = '<span class="buy">매수 +' + fmtWon(it.diff) + '</span>' +
-          (isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(it.diffQty) + '주' : '');
+          (h.market !== 'CASH' && isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(it.diffQty) + '주' : '');
       } else {
         diff = '<span class="sell">매도 ' + fmtWon(it.diff) + '</span>' +
-          (isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(Math.abs(it.diffQty)) + '주' : '');
+          (h.market !== 'CASH' && isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(Math.abs(it.diffQty)) + '주' : '');
       }
       return '<div class="rb-row ' + cls + '">' +
         '<div class="rb-top"><span class="rb-name">' + esc(h.name) + '</span><span class="rb-nums">' + nums + '</span></div>' +
@@ -1654,7 +1654,9 @@
     } else if (!c.hasTarget) {
       rn.innerHTML = '각 종목의 <b>목표 비중</b>을 넣으면 목표까지 얼마를 더 사고 팔아야 하는지 계산합니다. 막대의 검은 선이 목표 비중입니다.';
     } else if (Math.abs(c.targetSum - 100) > 0.5) {
-      rn.innerHTML = '목표 비중 합계가 <b>' + c.targetSum.toFixed(1) + '%</b>입니다. 100%가 아니면 남는 ' + (100 - c.targetSum).toFixed(1) + '%는 어느 종목에도 배정되지 않은 것으로 계산합니다. 목표를 100%로 맞추면 조정 금액 합계가 0원이 됩니다.';
+      rn.innerHTML = c.targetSum < 100
+        ? '목표 비중 합계가 <b>' + c.targetSum.toFixed(1) + '%</b>입니다. 남는 ' + (100 - c.targetSum).toFixed(1) + '%는 아직 어느 종목에도 배정하지 않은 것으로 보고 계산했습니다.'
+        : '목표 비중 합계가 <b>' + c.targetSum.toFixed(1) + '%</b>로 100%를 넘습니다. 넘는 만큼 목표 금액이 커져 조정 금액도 커지니, 목표를 100%로 맞춰 주세요.';
     } else {
       rn.innerHTML = '목표 비중 합계 100%입니다. 검은 선이 목표 비중이고, 막대가 그보다 짧으면 <b>매수</b>, 길면 <b>매도</b>입니다. 수량은 현재가 기준 대략의 주수입니다.';
     }
@@ -1874,7 +1876,7 @@
     });
     rows.push(['합계', '', '', '', '', '', round0(c.totalValue), round0(c.totalCost), round0(c.pl),
       isFinite(c.plPct) ? round2(c.plPct) : '', 100, '']);
-    rows.push(['기준환율', 'USD/KRW', '', '', comma2(state.rate).replace(/,/g, ''), '', '', '', '', '', '', '']);
+    rows.push(['적용환율', 'USD/KRW ' + state.rate, '', '', '', '', '', '', '', '', '', '']);
     var csv = rows.map(function(r) {
       return r.map(function(x) {
         var s = String(x == null ? '' : x);
@@ -2190,15 +2192,20 @@
     render();
   }
 
+  function avgNumText(x, isKr) {
+    if (!isFinite(x) || x === 0) return '0';
+    return isKr ? comma(x) : comma2(x);
+  }
+
   function avgFillFields() {
     var s = state.avg, isKr = s.market === 'KR';
-    $('avgQty').value = comma(s.qty);
-    $('avgPrice').value = isKr ? comma(s.price) : comma2(s.price);
-    $('avgAddQty').value = isKr ? comma(s.addQty) : comma2(s.addQty);
-    $('avgAddAmt').value = isKr ? comma(s.addAmt) : comma2(s.addAmt);
-    $('avgAddPrice').value = isKr ? comma(s.addPrice) : comma2(s.addPrice);
-    $('avgCur').value = isKr ? comma(s.cur) : comma2(s.cur);
-    $('avgTarget').value = isKr ? comma(s.target) : comma2(s.target);
+    $('avgQty').value = avgNumText(s.qty, isKr);
+    $('avgPrice').value = avgNumText(s.price, isKr);
+    $('avgAddQty').value = avgNumText(s.addQty, isKr);
+    $('avgAddAmt').value = avgNumText(s.addAmt, isKr);
+    $('avgAddPrice').value = avgNumText(s.addPrice, isKr);
+    $('avgCur').value = avgNumText(s.cur, isKr);
+    $('avgTarget').value = avgNumText(s.target, isKr);
   }
 
   function setAvgMarket(m) {

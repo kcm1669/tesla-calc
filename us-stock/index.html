@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>미국주식 양도세·물타기·수익률 계산기 | 느린작가의 웹툴</title>
-<meta name="description" content="미국주식 양도소득세를 계산합니다. 해외주식 기본공제 250만 원, 양도소득세 20%+지방소득세 2%(총 22%), 손익통산을 반영하고 연말 절세 시뮬레이터로 손절 시 줄어드는 세금을 바로 확인하세요. 물타기 새 평균단가와 본전까지 필요한 상승률, 주가와 환율을 함께 반영한 실제 원화 수익률까지 무료로 계산하는 웹툴입니다.">
+<title>주식 포트폴리오 · 양도세 · 물타기 계산기 | 느린작가의 웹툴</title>
+<meta name="description" content="국내·미국 주식 포트폴리오를 한 장부에 모아 총 평가금액·매입금액·평가손익·국내외 비중을 관리하고, 목표 비중 리밸런싱까지 계산합니다. 미국주식 양도소득세(기본공제 250만 원, 20%+2%=22%, 손익통산), 연말 손절 절세, 물타기 새 평균단가와 본전까지 필요한 상승률, 주가+환율 원화 수익률까지 무료로 계산하는 웹툴입니다.">
 <link rel="canonical" href="https://kcm1669.github.io/tesla-calc/us-stock/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="생활 계산기 툴박스">
-<meta property="og:title" content="미국주식 양도세·물타기·수익률 계산기">
-<meta property="og:description" content="올해 미국주식 양도차익 1,000만 원이면 세금은? 기본공제 250만 원과 22% 세율로 바로 계산하고, 연말 손절 절세 효과·물타기 평단가·환율 반영 원화 수익률까지 한 화면에서 확인하세요.">
+<meta property="og:title" content="주식 포트폴리오 · 양도세 · 물타기 계산기">
+<meta property="og:description" content="국내·미국 주식을 한 장부에 모아 총자산·비중·수익률을 관리하고, 미국주식 양도세 22%·기본공제 250만 원, 연말 손절 절세, 물타기 평단가, 환율 반영 원화 수익률까지 한 화면에서 확인하세요.">
 <meta property="og:url" content="https://kcm1669.github.io/tesla-calc/us-stock/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="미국주식 양도세·물타기·수익률 계산기">
-<meta name="twitter:description" content="해외주식 양도소득세 22%·기본공제 250만 원 계산, 연말 손절 절세 시뮬레이터, 물타기 평균단가, 주가+환율 원화 수익률을 한 번에.">
+<meta name="twitter:title" content="주식 포트폴리오 · 양도세 · 물타기 계산기">
+<meta name="twitter:description" content="국내·미국 주식 포트폴리오 관리와 비중 리밸런싱, 양도소득세 22%·기본공제 250만 원, 연말 손절 절세, 물타기 평단가, 주가+환율 원화 수익률을 한 번에.">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
 <style>
@@ -512,6 +512,233 @@
   }
   .mini-btn:hover { border-color: var(--accent); }
 
+  /* ---------- 탭 1: 내 포트폴리오 ---------- */
+  .pf-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .pf-head .section-title { margin: 0; }
+  .pf-count {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 1px 8px;
+    margin-left: 3px;
+  }
+  .pf-saved { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .pf-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pf-list { display: flex; flex-direction: column; gap: 8px; }
+  .pf-empty {
+    padding: 18px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .pf-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--card-sub);
+  }
+  .pf-item.editing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .pf-item-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+  }
+  .pf-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 800;
+    word-break: break-all;
+  }
+  .pf-tag {
+    flex: none;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    letter-spacing: 0.02em;
+  }
+  .pf-tag.kr { background: var(--teal-soft); color: var(--teal); }
+  .pf-tag.cash { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .pf-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  .pf-val em { display: block; font-style: normal; font-size: 11px; font-weight: 700; }
+  .pf-val em.up { color: var(--up); }
+  .pf-val em.down { color: var(--down); }
+  .pf-meta {
+    display: flex;
+    gap: 2px 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .pf-meta b { color: var(--text); font-family: var(--mono); font-weight: 700; }
+  .pf-bar {
+    margin-top: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(127, 127, 127, 0.2);
+    overflow: hidden;
+  }
+  .pf-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .pf-item.kr .pf-bar > i { background: var(--teal); }
+  .pf-item.cash .pf-bar > i { background: var(--muted); }
+  .pf-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .pf-acts button {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .pf-acts button:hover { border-color: var(--accent); color: var(--accent-text); }
+  .pf-acts button.del:hover { border-color: var(--down); color: var(--down); }
+
+  /* 국내·미국 비중 바 */
+  .pf-mix { margin-top: 10px; }
+  .pf-mix-bar {
+    display: flex;
+    height: 9px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: rgba(127, 127, 127, 0.2);
+  }
+  .pf-mix-bar .kr { background: var(--teal); }
+  .pf-mix-bar .us { background: var(--accent); }
+  .pf-mix-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .pf-mix-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .pf-mix-legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .pf-mix-legend .kr i { background: var(--teal); }
+  .pf-mix-legend .us i { background: var(--accent); }
+  .pf-mix-legend b { color: var(--text); font-family: var(--mono); }
+
+  /* 리밸런싱 */
+  .rb-row { padding: 9px 0; border-bottom: 1px dashed var(--border); }
+  .rb-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rb-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 2px 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .rb-top .rb-name { min-width: 0; word-break: break-all; }
+  .rb-top .rb-nums { font-family: var(--mono); font-weight: 800; font-size: 12px; color: var(--muted); }
+  .rb-track {
+    position: relative;
+    height: 12px;
+    margin-top: 5px;
+    border-radius: 6px;
+    background: rgba(127, 127, 127, 0.16);
+    overflow: hidden;
+  }
+  .rb-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--accent); opacity: 0.8; }
+  .rb-row.kr .rb-fill { background: var(--teal); }
+  .rb-row.cash .rb-fill { background: var(--muted); }
+  .rb-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: 0.55; }
+  .rb-diff { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+  .rb-diff b { font-family: var(--mono); }
+  .rb-diff .buy { color: var(--up); }
+  .rb-diff .sell { color: var(--down); }
+
+  /* 입력 폼 */
+  .pf-form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 600px) {
+    .pf-form-grid { grid-template-columns: 1fr 1fr; }
+    .pf-form-grid .span2 { grid-column: 1 / -1; }
+  }
+  .pf-form-grid .field { margin-bottom: 0; }
+  .pf-preview { margin-top: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .pf-preview b { color: var(--teal); font-family: var(--mono); }
+  .pf-form-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .pf-submit {
+    flex: 1 1 150px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 16px;
+    cursor: pointer;
+  }
+  .pf-submit:hover { opacity: 0.9; }
+  .pf-cancel {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pf-toast { margin-top: 10px; min-height: 16px; font-size: 12px; font-weight: 700; color: var(--teal); }
+  .pf-note {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--card-sub);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .pf-note b { color: var(--text); }
+  .pf-note.sample { background: var(--warn-bg); color: var(--warn-text); }
+  .pf-note.sample b { color: inherit; }
+  .pf-from {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
   .blog-foot {
     margin-top: 22px;
     padding: 16px 18px;
@@ -576,12 +803,12 @@
   <div class="header">
     <a class="backlink" href="../">← 생활 계산기 툴박스</a>
     <div class="badge-row">
-      <span class="badge">📈 US STOCK</span>
-      <span class="badge badge-teal">기본공제 250만 원</span>
+      <span class="badge">📈 STOCK</span>
+      <span class="badge badge-teal">국내 + 미국</span>
       <span class="badge badge-teal">양도세 22%</span>
     </div>
-    <h1>미국주식 양도세·물타기 계산기</h1>
-    <p class="sub">올해 판 미국주식 세금부터 물타기 평단가, 환율까지 반영한 실제 원화 수익률까지 한 화면에서 계산합니다.</p>
+    <h1>주식 포트폴리오 · 양도세 · 물타기</h1>
+    <p class="sub">국내·미국 주식을 한 장부에 모아 총자산·비중·수익률을 관리하고, 양도세와 물타기 평단가까지 한 화면에서 계산합니다.</p>
   </div>
 
   <!-- 적용 환율 -->
@@ -602,13 +829,115 @@
 
   <!-- 탭 -->
   <div class="tabs" role="tablist" aria-label="계산기 선택">
-    <button type="button" class="tab active" role="tab" id="tabBtnTax" aria-selected="true" aria-controls="panelTax" data-tab="tax"><span class="n">1</span>양도소득세</button>
-    <button type="button" class="tab" role="tab" id="tabBtnAvg" aria-selected="false" aria-controls="panelAvg" data-tab="avg"><span class="n">2</span>물타기·평단가</button>
-    <button type="button" class="tab" role="tab" id="tabBtnFx" aria-selected="false" aria-controls="panelFx" data-tab="fx"><span class="n">3</span>주가+환율 수익률</button>
+    <button type="button" class="tab active" role="tab" id="tabBtnPf" aria-selected="true" aria-controls="panelPf" data-tab="pf"><span class="n">1</span>내 포트폴리오</button>
+    <button type="button" class="tab" role="tab" id="tabBtnTax" aria-selected="false" aria-controls="panelTax" data-tab="tax"><span class="n">2</span>양도소득세</button>
+    <button type="button" class="tab" role="tab" id="tabBtnAvg" aria-selected="false" aria-controls="panelAvg" data-tab="avg"><span class="n">3</span>물타기·평단가</button>
+    <button type="button" class="tab" role="tab" id="tabBtnFx" aria-selected="false" aria-controls="panelFx" data-tab="fx"><span class="n">4</span>주가+환율 수익률</button>
   </div>
 
-  <!-- ===== 탭 1: 양도소득세 ===== -->
-  <section class="panel" id="panelTax" role="tabpanel" aria-labelledby="tabBtnTax">
+  <!-- ===== 탭 1: 내 포트폴리오 ===== -->
+  <section class="panel" id="panelPf" role="tabpanel" aria-labelledby="tabBtnPf">
+    <div class="result-hero">
+      <div class="hero-label"><span>총 평가금액</span><span class="rate-meta" id="pfAsOf">—</span></div>
+      <div class="hero-price" id="pfHero">—</div>
+      <div class="hero-sub" id="pfHeroSub">종목을 추가하면 총자산과 수익률이 바로 계산됩니다.</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="k">총 매입금액</span><span class="v" id="pfStatCost">—</span></div>
+        <div class="hero-stat"><span class="k">총 평가손익</span><span class="v" id="pfStatPl">—</span></div>
+        <div class="hero-stat"><span class="k">수익률</span><span class="v" id="pfStatPct">—</span></div>
+      </div>
+      <div class="pf-mix">
+        <div class="pf-mix-bar" aria-hidden="true">
+          <span class="kr" id="pfMixKr" style="width:0%"></span>
+          <span class="us" id="pfMixUs" style="width:0%"></span>
+        </div>
+        <div class="pf-mix-legend">
+          <span class="kr"><i></i>국내(KRW) <b id="pfMixKrPct">0%</b></span>
+          <span class="us"><i></i>미국(USD) <b id="pfMixUsPct">0%</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="pf-head">
+        <p class="section-title">내 보유 종목 <span class="pf-count" id="pfCount">0</span></p>
+        <div class="pf-tools">
+          <button type="button" class="mini-btn" id="pfCsvBtn">⬇ CSV</button>
+          <button type="button" class="mini-btn" id="pfJsonBtn">💾 JSON 백업</button>
+          <button type="button" class="mini-btn" id="pfImportBtn">📂 JSON 불러오기</button>
+          <input type="file" id="pfFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="pf-list" id="pfList"></div>
+      <div class="pf-empty" id="pfEmpty" hidden>아직 담은 종목이 없습니다. 아래 <b>종목 추가</b>에서 첫 종목을 넣어 보세요.</div>
+      <div class="pf-note" id="pfNote">입력한 내용은 이 브라우저(내 기기)에만 저장되고 서버로 전송되지 않습니다.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <p class="section-title">종목 추가 · 수정</p>
+        <form id="pfForm" novalidate>
+          <div class="pf-form-grid">
+            <div class="field span2">
+              <label class="field-label">시장 · 통화 <span class="hint">미국은 달러, 국내는 원화</span></label>
+              <div class="seg three" id="pfMarketSeg" role="group" aria-label="시장 선택">
+                <button type="button" class="seg-btn on" data-market="US">미국<small>USD · 달러</small></button>
+                <button type="button" class="seg-btn" data-market="KR">국내<small>KRW · 원화</small></button>
+                <button type="button" class="seg-btn" data-market="CASH">현금<small>예수금</small></button>
+              </div>
+            </div>
+            <div class="field span2">
+              <label class="field-label" for="pfName">종목명 · 티커 <span class="hint">예: IONQ, TSLA, 씨에스윈드</span></label>
+              <input type="text" id="pfName" autocomplete="off" spellcheck="false" placeholder="IONQ" aria-label="종목명 또는 티커">
+            </div>
+            <div class="field">
+              <label class="field-label" for="pfQty" id="pfQtyLabel">보유 수량</label>
+              <div class="with-unit">
+                <input type="text" class="money" id="pfQty" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="보유 수량">
+                <span class="unit-tag" id="pfQtyUnit">주</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pfAvg">평균 매수가 <span class="hint" id="pfAvgHint">1주당</span></label>
+              <div class="with-unit">
+                <input type="text" class="money" id="pfAvg" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="평균 매수가">
+                <span class="unit-tag" id="pfAvgUnit">$</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pfPrice">현재가</label>
+              <div class="with-unit">
+                <input type="text" class="money" id="pfPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재가">
+                <span class="unit-tag" id="pfPriceUnit">$</span>
+              </div>
+              <div class="pf-preview" id="pfPreview"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pfTarget">목표 비중 <span class="hint">선택 · %</span></label>
+              <div class="with-unit">
+                <input type="text" id="pfTarget" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="목표 비중(%)">
+                <span class="unit-tag">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="pf-form-acts">
+            <button type="submit" class="pf-submit" id="pfSubmitBtn">＋ 종목 추가</button>
+            <button type="button" class="pf-cancel" id="pfCancelBtn" hidden>수정 취소</button>
+          </div>
+          <div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <p class="section-title">비중 · 리밸런싱</p>
+        <div id="pfRebal"></div>
+        <div class="pf-note" id="pfRebalNote">각 종목의 <b>목표 비중</b>을 넣으면 목표까지 얼마를 더 사고 팔아야 하는지 계산합니다. 막대의 검은 선이 목표 비중입니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 탭 2: 양도소득세 ===== -->
+  <section class="panel" id="panelTax" role="tabpanel" aria-labelledby="tabBtnTax" hidden>
     <div class="result-hero">
       <div class="hero-label"><span>예상 양도소득세 (소득세+지방소득세)</span></div>
       <div class="hero-price" id="taxHero">—</div>
@@ -710,8 +1039,9 @@
     </div>
   </section>
 
-  <!-- ===== 탭 2: 물타기·평단가 ===== -->
+  <!-- ===== 탭 3: 물타기·평단가 ===== -->
   <section class="panel" id="panelAvg" role="tabpanel" aria-labelledby="tabBtnAvg" hidden>
+    <div class="pf-from" id="avgFrom" hidden></div>
     <div class="result-hero">
       <div class="hero-label"><span>물타기 후 새 평균단가</span></div>
       <div class="hero-price" id="avgHero">—</div>
@@ -727,6 +1057,13 @@
       <div class="card">
         <p class="section-title">1. 현재 보유</p>
         <div class="field">
+          <label class="field-label">시장 · 통화 <span class="hint">포트폴리오의 ‘물타기’로 열면 자동 선택</span></label>
+          <div class="seg" id="avgMarketSeg" role="group" aria-label="물타기 시장 선택">
+            <button type="button" class="seg-btn on" data-market="US">미국 (USD)<small>달러 기준</small></button>
+            <button type="button" class="seg-btn" data-market="KR">국내 (KRW)<small>원화 기준</small></button>
+          </div>
+        </div>
+        <div class="field">
           <label class="field-label" for="avgQty">보유 수량 <span class="hint">주</span></label>
           <div class="with-unit">
             <input type="text" class="money" id="avgQty" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="보유 수량">
@@ -736,8 +1073,8 @@
         <div class="field">
           <label class="field-label" for="avgPrice">평균 매수단가 <span class="hint">현재 평단</span></label>
           <div class="with-unit">
-            <input type="text" class="money" id="avgPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="평균 매수단가(달러)">
-            <span class="unit-tag">$</span>
+            <input type="text" class="money" id="avgPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="평균 매수단가">
+            <span class="unit-tag" id="avgPriceUnit">$</span>
           </div>
         </div>
 
@@ -761,16 +1098,16 @@
         <div class="field" id="avgAddAmtField" hidden>
           <label class="field-label" for="avgAddAmt">추가 투자금액 <span class="hint">수량은 단가로 자동 환산</span></label>
           <div class="with-unit">
-            <input type="text" class="money" id="avgAddAmt" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 투자금액(달러)">
-            <span class="unit-tag">$</span>
+            <input type="text" class="money" id="avgAddAmt" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 투자금액">
+            <span class="unit-tag" id="avgAddAmtUnit">$</span>
           </div>
         </div>
 
         <div class="field">
           <label class="field-label" for="avgAddPrice">추가 매수단가 <span class="hint">지금 살 가격</span></label>
           <div class="with-unit">
-            <input type="text" class="money" id="avgAddPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 매수단가(달러)">
-            <span class="unit-tag">$</span>
+            <input type="text" class="money" id="avgAddPrice" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="추가 매수단가">
+            <span class="unit-tag" id="avgAddPriceUnit">$</span>
           </div>
         </div>
 
@@ -779,15 +1116,15 @@
           <div class="field">
             <label class="field-label" for="avgCur">현재 주가</label>
             <div class="with-unit">
-              <input type="text" class="money" id="avgCur" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재 주가(달러)">
-              <span class="unit-tag">$</span>
+              <input type="text" class="money" id="avgCur" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="현재 주가">
+              <span class="unit-tag" id="avgCurUnit">$</span>
             </div>
           </div>
           <div class="field">
             <label class="field-label" for="avgTarget">목표 매도가</label>
             <div class="with-unit">
-              <input type="text" class="money" id="avgTarget" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="목표 매도가(달러)">
-              <span class="unit-tag">$</span>
+              <input type="text" class="money" id="avgTarget" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="목표 매도가">
+              <span class="unit-tag" id="avgTargetUnit">$</span>
             </div>
           </div>
         </div>
@@ -800,8 +1137,8 @@
           <div class="row"><span class="k">기존 평단 → 새 평단</span><span class="v" id="avgRowChange">—</span></div>
           <div class="row"><span class="k">총 보유 수량 <small>기존 + 추가</small></span><span class="v" id="avgRowQty">—</span></div>
           <div class="row"><span class="k">추가 매수 수량 <small>투자금액 ÷ 단가</small></span><span class="v" id="avgRowAddQty">—</span></div>
-          <div class="row"><span class="k">총 매수금액 (달러)</span><span class="v" id="avgRowCostUsd">—</span></div>
-          <div class="row"><span class="k">총 매수금액 (원화)</span><span class="v" id="avgRowCostKrw">—</span></div>
+          <div class="row" id="avgRowCostUsdWrap"><span class="k">총 매수금액 (달러)</span><span class="v" id="avgRowCostUsd">—</span></div>
+          <div class="row" id="avgRowCostKrwWrap"><span class="k" id="avgRowCostKrwLabel">총 매수금액 (원화)</span><span class="v" id="avgRowCostKrw">—</span></div>
           <div class="row total"><span class="k">본전까지 필요한 상승률 <small>현재 주가 기준</small></span><span class="v" id="avgRowNeed">—</span></div>
           <div class="row"><span class="k">목표가 도달 시 수익금 <small>새 평단 · 전량 매도</small></span><span class="v" id="avgRowTargetProfit">—</span></div>
           <div class="row"><span class="k">목표가 도달 시 수익률</span><span class="v" id="avgRowTargetPct">—</span></div>
@@ -817,7 +1154,7 @@
     </div>
   </section>
 
-  <!-- ===== 탭 3: 주가 + 환율 ===== -->
+  <!-- ===== 탭 4: 주가 + 환율 ===== -->
   <section class="panel" id="panelFx" role="tabpanel" aria-labelledby="tabBtnFx" hidden>
     <div class="result-hero">
       <div class="hero-label"><span>실제 원화 기준 총 수익률</span></div>
@@ -903,6 +1240,7 @@
 
   <div class="guide">
     <h2>이렇게 씁니다</h2>
+    <p><b>내 포트폴리오</b> — 국내·미국 주식과 예수금을 한 장부에 담으면 총 평가금액·매입금액·평가손익과 국내/미국 비중이 바로 나옵니다. 달러 종목은 위 <b>적용 환율</b>로 원화 환산되므로, 환율만 바꿔도 총자산이 어떻게 변하는지 볼 수 있습니다. 종목마다 <b>목표 비중</b>을 넣으면 리밸런싱에 필요한 금액과 대략 몇 주를 사고팔지 알려 주고, 각 줄의 <b>물타기</b>를 누르면 3번 탭에 수량·평단가가 그대로 들어갑니다. 입력한 내용은 내 브라우저에만 저장되며, <b>CSV</b>로 엑셀에 내려받거나 <b>JSON</b>으로 백업·복원할 수 있습니다.</p>
     <p><b>양도소득세</b> — 미국주식을 팔아 생긴 이익은 1년 단위로 합산해 다음 해 5월에 신고합니다. 해외주식 기본공제 <b>250만 원</b>을 빼고 <b>소득세 20% + 지방소득세 2% = 22%</b>를 냅니다. 예를 들어 양도차익이 1,000만 원이면 과세표준 750만 원, 세금은 165만 원입니다.</p>
     <p><b>손익통산</b> — 같은 해에 번 종목과 잃은 종목을 합쳐 계산합니다. 해외주식 손실은 해외주식 이익과만 통산되고, 통산하고 남은 손실은 다음 해로 넘어가지 않습니다. 그래서 <b>연말에 손실 종목을 정리하는 것</b>이 그해 세금에 영향을 줍니다.</p>
     <p><b>절세 시뮬레이터</b> — 아직 팔지 않은 평가손실 종목을 올해 추가로 손절하면 과세표준이 줄어 세금이 줄어듭니다. 다만 줄어드는 세금은 확정 손실의 22%까지이므로, 손실이 더 크면 손절이 오히려 불리합니다. 슬라이더로 얼마나 줄어드는지 먼저 확인해 보세요.</p>
@@ -912,7 +1250,7 @@
   </div>
 
   <footer class="blog-foot">
-    <span>📈 느린작가의 웹툴 · 미국주식 양도세·물타기 계산기</span>
+    <span>📈 느린작가의 웹툴 · 주식 포트폴리오·양도세 계산기</span>
     <div class="links">
       <a href="https://run7.tistory.com/category/Market%20%26%20Economy" target="_blank" rel="noopener">느린작가 블로그(Market &amp; Economy) 바로가기 →</a>
       <a class="ghost" href="../">툴박스 전체 보기</a>
@@ -924,12 +1262,12 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "미국주식 양도세·물타기·수익률 계산기",
+  "name": "주식 포트폴리오 · 양도세 · 물타기 계산기",
   "url": "https://kcm1669.github.io/tesla-calc/us-stock/",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any (웹 브라우저)",
   "inLanguage": "ko",
-  "description": "미국주식 양도소득세(해외주식 기본공제 250만 원, 소득세 20%+지방소득세 2%)를 손익통산으로 계산하고, 연말 손절 절세 시뮬레이터, 물타기 새 평균단가와 본전까지 필요한 상승률, 주가와 환율을 함께 반영한 원화 수익률을 제공하는 무료 웹 계산기.",
+  "description": "국내·미국 주식 포트폴리오를 한 장부에 모아 총 평가금액·매입금액·평가손익·국내외 비중과 목표 비중 리밸런싱을 계산하고, 미국주식 양도소득세(해외주식 기본공제 250만 원, 소득세 20%+지방소득세 2%), 연말 손절 절세 시뮬레이터, 물타기 새 평균단가와 본전까지 필요한 상승률, 주가와 환율을 함께 반영한 원화 수익률을 제공하는 무료 웹 계산기.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
   "author": { "@type": "Person", "name": "느린작가" }
 }
@@ -946,8 +1284,10 @@
 
   var state = {
     rate: 1450,
+    /* 탭 1: 내 포트폴리오 — localStorage에만 저장 */
+    pf: { holdings: [], sample: true, editingId: null, formMarket: 'US', savedAt: 0 },
     tax: { mode: 'krw', gain: 10000000, loss: 0, lossStock: 3000000, harvest: 1500000 },
-    avg: { qty: 100, price: 200, mode: 'qty', addQty: 50, addAmt: 10000, addPrice: 150, cur: 160, target: 190 },
+    avg: { market: 'US', qty: 100, price: 200, mode: 'qty', addQty: 50, addAmt: 10000, addPrice: 150, cur: 160, target: 190 },
     fx:  { qty: 1, buyPrice: 200, buyRate: 1400, sellPrice: 230, sellRate: 1470 }
   };
 
@@ -1061,7 +1401,568 @@
       .then(function() { if (btnEl) btnEl.disabled = false; });
   }
 
-  /* ---------- 탭 1: 양도소득세 ---------- */
+  /* ---------- 탭 1: 내 포트폴리오 ---------- */
+  var PF_KEY = 'slowWriterPortfolio.v1';
+  var PF_APP = 'stock-portfolio';
+  var PF_SAMPLE = [
+    { id: 's1', market: 'US',   name: 'IONQ',        qty: 100,     avg: 25,    price: 29.76, target: 30 },
+    { id: 's2', market: 'US',   name: '실스크(LAES)', qty: 200,     avg: 12,    price: 9.8,   target: 15 },
+    { id: 's3', market: 'KR',   name: '씨에스윈드',    qty: 30,      avg: 45000, price: 52000, target: 25 },
+    { id: 's4', market: 'CASH', name: '현금',          qty: 3000000, avg: 1,     price: 1,     target: 30 }
+  ];
+
+  function pfNum(x) {
+    var n = (typeof x === 'number') ? x : parseNum(x);
+    return isFinite(n) ? n : 0;
+  }
+  function pfMarketOf(h) {
+    var m = String((h.market != null ? h.market : (h.currency != null ? h.currency : ''))).toUpperCase();
+    if (m === 'KR' || m === 'KRW' || m === 'KOREA' || m === 'DOMESTIC') return 'KR';
+    if (m === 'CASH' || m === 'CASH_KRW' || m === '현금' || m === '예수금') return 'CASH';
+    return 'US';
+  }
+  function pfNormalize(raw) {
+    var list = null;
+    if (Array.isArray(raw)) list = raw;
+    else if (raw && Array.isArray(raw.holdings)) list = raw.holdings;
+    else if (raw && raw.state && Array.isArray(raw.state.holdings)) list = raw.state.holdings;
+    else if (raw && raw.state && Array.isArray(raw.state)) list = raw.state;
+    else if (raw && raw.state && Array.isArray(raw.state.items)) list = raw.state.items;
+    else if (raw && Array.isArray(raw.items)) list = raw.items;
+    if (!list) return null;
+    var out = [];
+    list.forEach(function(h, i) {
+      if (!h || typeof h !== 'object') return;
+      var name = String(h.name != null ? h.name : (h.ticker != null ? h.ticker : '')).replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!name) return;
+      var market = pfMarketOf(h);
+      var price = pfNum(h.price != null ? h.price : h.cur);
+      var avg = pfNum(h.avg != null ? h.avg : (h.avgPrice != null ? h.avgPrice : price));
+      var qty = pfNum(h.qty != null ? h.qty : (h.quantity != null ? h.quantity : h.amount));
+      if (market === 'CASH') { price = 1; avg = 1; }
+      out.push({
+        id: h.id ? String(h.id) : 'h' + Date.now().toString(36) + i,
+        market: market,
+        name: name,
+        qty: Math.max(0, qty),
+        avg: Math.max(0, avg),
+        price: Math.max(0, price),
+        target: Math.min(100, Math.max(0, pfNum(h.target)))
+      });
+    });
+    return out;
+  }
+
+  function pfLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PF_KEY) || 'null'); } catch (e) { raw = null; }
+    if (raw) {
+      var list = pfNormalize(raw);
+      if (list) {
+        state.pf.holdings = list;
+        state.pf.sample = false;
+        state.pf.savedAt = raw.savedAt ? (Date.parse(raw.savedAt) || 0) : 0;
+        return;
+      }
+    }
+    state.pf.holdings = JSON.parse(JSON.stringify(PF_SAMPLE));
+    state.pf.sample = true;
+    state.pf.savedAt = 0;
+  }
+
+  function pfSave() {
+    try {
+      localStorage.setItem(PF_KEY, JSON.stringify({
+        app: PF_APP,
+        v: 1,
+        savedAt: new Date().toISOString(),
+        state: { holdings: state.pf.holdings }
+      }));
+      state.pf.savedAt = Date.now();
+    } catch (e) { /* 시크릿 모드 등 저장 실패는 무시 */ }
+    pfRenderSaved();
+  }
+
+  function pfClock(ts) {
+    var d = new Date(ts);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function pfRenderSaved() {
+    var el = $('pfAsOf');
+    if (!el) return;
+    if (state.pf.sample) el.textContent = '예시 데이터';
+    else if (state.pf.savedAt) el.textContent = '내 기기에 저장됨 · ' + pfClock(state.pf.savedAt);
+    else el.textContent = '내 기기에 저장됨';
+  }
+
+  function pfCalc() {
+    var rate = state.rate > 0 ? state.rate : 0;
+    var items = [];
+    var totalValue = 0, totalCost = 0, kr = 0, us = 0;
+    state.pf.holdings.forEach(function(h) {
+      var mult = h.market === 'US' ? rate : 1;
+      var value = h.qty * h.price * mult;
+      var cost = h.qty * h.avg * mult;
+      totalValue += value;
+      totalCost += cost;
+      if (h.market === 'US') us += value; else kr += value;
+      items.push({
+        h: h, mult: mult, value: value, cost: cost,
+        pl: value - cost,
+        plPct: cost > 0 ? ((value - cost) / cost) * 100 : NaN
+      });
+    });
+    var targetSum = 0, hasTarget = false;
+    items.forEach(function(it) {
+      it.weight = totalValue > 0 ? (it.value / totalValue) * 100 : 0;
+      if (it.h.target > 0) {
+        hasTarget = true;
+        targetSum += it.h.target;
+        it.targetVal = totalValue * it.h.target / 100;
+        it.diff = it.targetVal - it.value;
+        var unitKrw = it.h.price * it.mult;
+        it.diffQty = unitKrw > 0 ? it.diff / unitKrw : NaN;
+      } else {
+        it.targetVal = NaN;
+        it.diff = NaN;
+        it.diffQty = NaN;
+      }
+    });
+    var pl = totalValue - totalCost;
+    return {
+      items: items, totalValue: totalValue, totalCost: totalCost,
+      pl: pl,
+      plPct: totalCost > 0 ? (pl / totalCost) * 100 : NaN,
+      kr: kr, us: us, targetSum: targetSum, hasTarget: hasTarget
+    };
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function pfItemHtml(it, editing) {
+    var h = it.h;
+    var isCash = h.market === 'CASH';
+    var isKr = h.market === 'KR';
+    var cls = isCash ? 'cash' : (isKr ? 'kr' : 'us');
+    var tagCls = isCash ? 'cash' : (isKr ? 'kr' : '');
+    var tagTxt = isCash ? '현금' : (isKr ? 'KRW' : 'USD');
+    var qtyTxt = isCash ? fmtWon(h.qty) : (qtyText(h.qty) + '주');
+    var plCls = it.pl > 0.5 ? ' up' : (it.pl < -0.5 ? ' down' : '');
+    var plTxt = (it.pl > 0 ? '+' : '') + fmtWon(it.pl) + (isFinite(it.plPct) ? ' (' + fmtPct(it.plPct) + ')' : '');
+    var meta = '<span>' + qtyTxt + '</span>';
+    if (!isCash) {
+      meta += '<span>평단 <b>' + (isKr ? fmtWon(h.avg) : fmtUsd(h.avg)) + '</b></span>';
+      meta += '<span>현재 <b>' + (isKr ? fmtWon(h.price) : fmtUsd(h.price)) + '</b></span>';
+      if (!isKr) meta += '<span>1주 ' + fmtWon(h.price * it.mult) + '</span>';
+    }
+    meta += '<span>비중 <b>' + it.weight.toFixed(1) + '%</b></span>';
+    if (h.target > 0) meta += '<span>목표 <b>' + h.target.toFixed(1) + '%</b></span>';
+    return '<div class="pf-item ' + cls + (editing ? ' editing' : '') + '" data-id="' + esc(h.id) + '">' +
+      '<div class="pf-item-main">' +
+        '<div class="pf-name">' + esc(h.name) + '<span class="pf-tag ' + tagCls + '">' + tagTxt + '</span></div>' +
+        '<div class="pf-val">' + fmtWon(it.value) + '<em class="' + plCls.trim() + '">' + plTxt + '</em></div>' +
+      '</div>' +
+      '<div class="pf-meta">' + meta + '</div>' +
+      '<div class="pf-bar"><i style="width:' + Math.max(0, Math.min(100, it.weight)).toFixed(2) + '%"></i></div>' +
+      '<div class="pf-acts">' +
+        '<button type="button" data-act="edit">수정</button>' +
+        (isCash ? '' : '<button type="button" data-act="avg">물타기 →</button>') +
+        '<button type="button" class="del" data-act="del">삭제</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function pfRebalHtml(c) {
+    if (!c.items.length) return '<div class="pf-empty">종목을 담으면 비중 막대와 리밸런싱 금액이 나옵니다.</div>';
+    return c.items.map(function(it) {
+      var h = it.h;
+      var cls = h.market === 'CASH' ? 'cash' : (h.market === 'KR' ? 'kr' : 'us');
+      var w = Math.max(0, Math.min(100, it.weight));
+      var mark = h.target > 0 ? '<span class="rb-mark" style="left:' + Math.min(100, h.target).toFixed(2) + '%"></span>' : '';
+      var nums = it.weight.toFixed(1) + '%' + (h.target > 0 ? ' / 목표 ' + h.target.toFixed(1) + '%' : '');
+      var diff;
+      if (!isFinite(it.diff)) {
+        diff = '목표 비중을 넣으면 조정 금액이 나옵니다';
+      } else if (Math.abs(it.diff) < Math.max(5000, c.totalValue * 0.003)) {
+        diff = '목표와 거의 같음 — 조정 필요 없음';
+      } else if (it.diff > 0) {
+        diff = '<span class="buy">매수 +' + fmtWon(it.diff) + '</span>' +
+          (isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(it.diffQty) + '주' : '');
+      } else {
+        diff = '<span class="sell">매도 ' + fmtWon(it.diff) + '</span>' +
+          (isFinite(it.diffQty) && Math.abs(it.diffQty) >= 0.01 ? ' · 약 ' + qtyText(Math.abs(it.diffQty)) + '주' : '');
+      }
+      return '<div class="rb-row ' + cls + '">' +
+        '<div class="rb-top"><span class="rb-name">' + esc(h.name) + '</span><span class="rb-nums">' + nums + '</span></div>' +
+        '<div class="rb-track"><span class="rb-fill" style="width:' + w.toFixed(2) + '%"></span>' + mark + '</div>' +
+        '<div class="rb-diff">' + diff + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPf() {
+    var listEl = $('pfList');
+    if (!listEl) return;
+    var c = pfCalc();
+
+    $('pfHero').textContent = fmtWon(c.totalValue);
+    var sub;
+    if (!c.items.length) {
+      sub = '종목을 추가하면 총자산과 수익률이 바로 계산됩니다.';
+    } else if (c.totalValue <= 0) {
+      sub = '현재가를 넣으면 평가금액이 계산됩니다.';
+    } else {
+      sub = '종목 ' + c.items.length + '개 · 매입 ' + fmtWon(c.totalCost) + ' · 적용 환율 ' + comma2(state.rate) + '원/$';
+    }
+    $('pfHeroSub').textContent = sub;
+
+    v('pfStatCost', fmtWon(c.totalCost));
+    v('pfStatPl', (c.pl > 0 ? '+' : '') + fmtWon(c.pl), c.pl);
+    v('pfStatPct', isFinite(c.plPct) ? fmtPct(c.plPct) : '—', isFinite(c.plPct) ? c.plPct : NaN);
+
+    var krPct = c.totalValue > 0 ? (c.kr / c.totalValue) * 100 : 0;
+    var usPct = c.totalValue > 0 ? (c.us / c.totalValue) * 100 : 0;
+    $('pfMixKr').style.width = krPct.toFixed(2) + '%';
+    $('pfMixUs').style.width = usPct.toFixed(2) + '%';
+    $('pfMixKrPct').textContent = krPct.toFixed(1) + '%';
+    $('pfMixUsPct').textContent = usPct.toFixed(1) + '%';
+
+    $('pfCount').textContent = String(c.items.length);
+    listEl.innerHTML = c.items.map(function(it) {
+      return pfItemHtml(it, it.h.id === state.pf.editingId);
+    }).join('');
+    $('pfEmpty').hidden = c.items.length > 0;
+
+    var noteEl = $('pfNote');
+    if (state.pf.sample) {
+      noteEl.className = 'pf-note sample';
+      noteEl.innerHTML = '<b>예시 데이터</b>입니다. 실제 보유 종목·수량·평단으로 고치거나 각 줄의 <b>삭제</b>로 지우고 내 것으로 채우세요. 입력한 내용은 이 브라우저(내 기기)에만 저장되고 서버로 보내지 않습니다.';
+    } else {
+      noteEl.className = 'pf-note';
+      noteEl.innerHTML = '입력한 내용은 이 브라우저(내 기기)에만 자동 저장되고 서버로 전송되지 않습니다. <b>CSV</b>로 엑셀에 내려받고, <b>JSON</b>으로 백업하거나 다른 기기로 옮길 수 있습니다.';
+    }
+    pfRenderSaved();
+
+    $('pfRebal').innerHTML = pfRebalHtml(c);
+    var rn = $('pfRebalNote');
+    if (!c.items.length) {
+      rn.innerHTML = '종목을 담으면 비중 막대가 나옵니다. 종목마다 <b>목표 비중</b>을 넣으면 목표까지 필요한 매수·매도 금액을 계산합니다.';
+    } else if (!c.hasTarget) {
+      rn.innerHTML = '각 종목의 <b>목표 비중</b>을 넣으면 목표까지 얼마를 더 사고 팔아야 하는지 계산합니다. 막대의 검은 선이 목표 비중입니다.';
+    } else if (Math.abs(c.targetSum - 100) > 0.5) {
+      rn.innerHTML = '목표 비중 합계가 <b>' + c.targetSum.toFixed(1) + '%</b>입니다. 100%가 아니면 남는 ' + (100 - c.targetSum).toFixed(1) + '%는 어느 종목에도 배정되지 않은 것으로 계산합니다. 목표를 100%로 맞추면 조정 금액 합계가 0원이 됩니다.';
+    } else {
+      rn.innerHTML = '목표 비중 합계 100%입니다. 검은 선이 목표 비중이고, 막대가 그보다 짧으면 <b>매수</b>, 길면 <b>매도</b>입니다. 수량은 현재가 기준 대략의 주수입니다.';
+    }
+  }
+
+  /* --- 포트폴리오 입력 폼 --- */
+  function pfSetMarket(m) {
+    m = (m === 'KR' || m === 'CASH') ? m : 'US';
+    state.pf.formMarket = m;
+    var isCash = m === 'CASH';
+    $('pfQtyLabel').textContent = isCash ? '금액' : '보유 수량';
+    $('pfQtyUnit').textContent = isCash ? '원' : '주';
+    $('pfAvgHint').textContent = isCash ? '' : '1주당';
+    $('pfAvgUnit').textContent = (m === 'KR' || isCash) ? '원' : '$';
+    $('pfPriceUnit').textContent = (m === 'KR' || isCash) ? '원' : '$';
+    var avgField = $('pfAvg').closest ? $('pfAvg').closest('.field') : null;
+    var priceField = $('pfPrice').closest ? $('pfPrice').closest('.field') : null;
+    if (avgField) avgField.hidden = isCash;
+    if (priceField) priceField.hidden = isCash;
+    $('pfName').placeholder = isCash ? '현금' : (m === 'KR' ? '씨에스윈드' : 'IONQ');
+    Array.prototype.forEach.call($('pfMarketSeg').querySelectorAll('.seg-btn'), function(b) {
+      var on = b.getAttribute('data-market') === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var pv = $('pfPreview');
+    if (pv && isCash) pv.textContent = '';
+  }
+
+  function pfResetForm() {
+    state.pf.editingId = null;
+    pfSetMarket('US');
+    $('pfName').value = '';
+    $('pfQty').value = '';
+    $('pfAvg').value = '';
+    $('pfPrice').value = '';
+    $('pfTarget').value = '';
+    $('pfPreview').textContent = '';
+    $('pfSubmitBtn').textContent = '＋ 종목 추가';
+    $('pfCancelBtn').hidden = true;
+  }
+
+  function pfPreview() {
+    var el = $('pfPreview');
+    if (!el) return;
+    var m = state.pf.formMarket || 'US';
+    if (m === 'CASH') { el.textContent = ''; return; }
+    var price = parseNum($('pfPrice').value);
+    if (!isFinite(price) || price <= 0) { el.textContent = ''; return; }
+    var qty = parseNum($('pfQty').value);
+    if (m === 'KR') {
+      el.innerHTML = (isFinite(qty) && qty > 0) ? '평가금액 <b>' + fmtWon(price * qty) + '</b>' : '';
+    } else {
+      var per = price * (state.rate || 0);
+      var t = '1주 = <b>' + fmtWon(per) + '</b>';
+      if (isFinite(qty) && qty > 0) t += ' · 평가금액 <b>' + fmtWon(per * qty) + '</b>';
+      el.innerHTML = t;
+    }
+  }
+
+  var pfToastTimer = null;
+  function pfToast(msg) {
+    var el = $('pfToast');
+    if (!el) return;
+    el.textContent = msg || '';
+    if (pfToastTimer) clearTimeout(pfToastTimer);
+    if (msg) pfToastTimer = setTimeout(function() { el.textContent = ''; }, 4500);
+  }
+
+  function pfFind(id) {
+    var found = null;
+    state.pf.holdings.forEach(function(x) { if (x.id === id) found = x; });
+    return found;
+  }
+
+  function pfEdit(id) {
+    var h = pfFind(id);
+    if (!h) return;
+    state.pf.editingId = id;
+    pfSetMarket(h.market);
+    var kr = h.market !== 'US';
+    $('pfName').value = h.name;
+    $('pfQty').value = h.market === 'CASH' ? comma(h.qty) : qtyText(h.qty);
+    $('pfAvg').value = kr ? comma(h.avg) : comma2(h.avg);
+    $('pfPrice').value = kr ? comma(h.price) : comma2(h.price);
+    $('pfTarget').value = h.target > 0 ? String(round2(h.target)) : '';
+    $('pfSubmitBtn').textContent = '✎ 수정 저장';
+    $('pfCancelBtn').hidden = false;
+    pfPreview();
+    render();
+    var form = $('pfForm');
+    if (form && form.scrollIntoView) {
+      try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { form.scrollIntoView(); }
+    }
+  }
+
+  function pfSubmit(ev) {
+    ev.preventDefault();
+    var m = state.pf.formMarket || 'US';
+    var name = String($('pfName').value || '').replace(/\s+/g, ' ').trim();
+    if (!name) { pfToast('종목명(티커)을 넣어 주세요.'); $('pfName').focus(); return; }
+    var qty = parseNum($('pfQty').value);
+    if (!isFinite(qty) || qty <= 0) {
+      pfToast(m === 'CASH' ? '현금 금액을 넣어 주세요.' : '보유 수량을 넣어 주세요.');
+      $('pfQty').focus();
+      return;
+    }
+    var isCash = m === 'CASH';
+    var avg = isCash ? 1 : parseNum($('pfAvg').value);
+    var price = isCash ? 1 : parseNum($('pfPrice').value);
+    if (!isCash && (!isFinite(avg) || avg <= 0)) { pfToast('평균 매수가를 넣어 주세요.'); $('pfAvg').focus(); return; }
+    if (!isCash && (!isFinite(price) || price < 0)) price = avg;
+    var target = parseNum($('pfTarget').value);
+    if (!isFinite(target) || target < 0) target = 0;
+    if (target > 100) target = 100;
+
+    var editing = state.pf.editingId;
+    var rec = {
+      market: m, name: name.slice(0, 40),
+      qty: Math.max(0, qty), avg: Math.max(0, avg), price: Math.max(0, price),
+      target: round2(target)
+    };
+    if (editing) {
+      state.pf.holdings = state.pf.holdings.map(function(x) {
+        if (x.id !== editing) return x;
+        return { id: editing, market: rec.market, name: rec.name, qty: rec.qty, avg: rec.avg, price: rec.price, target: rec.target };
+      });
+      pfToast(rec.name + ' — 수정 저장했습니다.');
+    } else {
+      rec.id = 'h' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+      state.pf.holdings.push(rec);
+      pfToast(rec.name + ' — 추가했습니다.');
+    }
+    state.pf.sample = false;
+    pfResetForm();
+    pfSave();
+    render();
+  }
+
+  function pfDelete(id) {
+    var h = pfFind(id);
+    if (!h) return;
+    if (!window.confirm(h.name + ' 종목을 목록에서 지울까요?')) return;
+    state.pf.holdings = state.pf.holdings.filter(function(x) { return x.id !== id; });
+    if (state.pf.editingId === id) pfResetForm();
+    state.pf.sample = false;
+    pfSave();
+    render();
+    pfToast(h.name + ' — 삭제했습니다.');
+  }
+
+  function pfJumpAvg(h) {
+    if (h.market === 'CASH') return;
+    activateTab('avg');
+    setAvgMarket(h.market === 'KR' ? 'KR' : 'US');
+    var s = state.avg;
+    s.qty = h.qty;
+    s.price = h.avg;
+    s.addPrice = h.price;
+    s.cur = h.price;
+    s.target = 0;
+    s.addQty = 0;
+    s.addAmt = 0;
+    avgFillFields();
+    var from = $('avgFrom');
+    if (from) {
+      from.hidden = false;
+      from.textContent = h.name + ' · 포트폴리오에서 불러옴';
+    }
+    render();
+    pfToast(h.name + ' 수량·평단가를 3번 탭에 넣었습니다.');
+    var panel = $('panelAvg');
+    if (panel && panel.scrollIntoView) {
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { panel.scrollIntoView(); }
+    }
+  }
+
+  function pfStamp() {
+    var d = new Date();
+    return String(d.getFullYear()) + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+
+  function pfDownload(filename, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    } catch (e) {
+      pfToast('파일을 만들지 못했습니다. 브라우저 설정을 확인해 주세요.');
+    }
+  }
+
+  function pfCsv() {
+    var c = pfCalc();
+    var rows = [['시장', '종목명', '수량', '평균매수가', '현재가', '통화', '평가금액(원)', '매입금액(원)', '평가손익(원)', '수익률(%)', '비중(%)', '목표비중(%)']];
+    c.items.forEach(function(it) {
+      var h = it.h;
+      var mkt = h.market === 'CASH' ? '현금' : (h.market === 'KR' ? '국내' : '미국');
+      rows.push([
+        mkt, h.name, h.qty,
+        h.market === 'CASH' ? '' : round2(h.avg),
+        h.market === 'CASH' ? '' : round2(h.price),
+        h.market === 'US' ? 'USD' : 'KRW',
+        round0(it.value), round0(it.cost), round0(it.pl),
+        isFinite(it.plPct) ? round2(it.plPct) : '',
+        round2(it.weight),
+        h.target > 0 ? round2(h.target) : ''
+      ]);
+    });
+    rows.push(['합계', '', '', '', '', '', round0(c.totalValue), round0(c.totalCost), round0(c.pl),
+      isFinite(c.plPct) ? round2(c.plPct) : '', 100, '']);
+    rows.push(['기준환율', 'USD/KRW', '', '', comma2(state.rate).replace(/,/g, ''), '', '', '', '', '', '', '']);
+    var csv = rows.map(function(r) {
+      return r.map(function(x) {
+        var s = String(x == null ? '' : x);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\r\n');
+    pfDownload('stock-portfolio-' + pfStamp() + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
+    pfToast('CSV를 내려받았습니다. 엑셀에서 바로 열립니다.');
+  }
+
+  function pfExportJson() {
+    var payload = {
+      app: PF_APP, v: 1,
+      exportedAt: new Date().toISOString(),
+      state: { holdings: state.pf.holdings }
+    };
+    pfDownload('stock-portfolio-' + pfStamp() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    pfToast('JSON 백업 파일을 내려받았습니다.');
+  }
+
+  function pfImportFile(file) {
+    var reader = new FileReader();
+    reader.onload = function() {
+      var data = null;
+      try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
+      var list = data ? pfNormalize(data) : null;
+      if (!list) { pfToast('JSON을 읽지 못했습니다. 이 계산기에서 내보낸 백업 파일인지 확인해 주세요.'); return; }
+      if (state.pf.holdings.length) {
+        if (!window.confirm('지금 목록 ' + state.pf.holdings.length + '개를 불러온 ' + list.length + '개로 바꿉니다. 계속할까요?')) return;
+      }
+      state.pf.holdings = list;
+      state.pf.sample = false;
+      pfResetForm();
+      pfSave();
+      render();
+      pfToast(list.length + '개 종목을 불러왔습니다.');
+    };
+    reader.onerror = function() { pfToast('파일을 읽지 못했습니다.'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function pfInit() {
+    pfLoad();
+    pfResetForm();
+    renderPf();
+
+    Array.prototype.forEach.call($('pfMarketSeg').querySelectorAll('.seg-btn'), function(b) {
+      b.addEventListener('click', function() {
+        pfSetMarket(b.getAttribute('data-market'));
+        pfPreview();
+      });
+    });
+    $('pfForm').addEventListener('submit', pfSubmit);
+    $('pfCancelBtn').addEventListener('click', function() {
+      pfResetForm();
+      pfToast('수정을 취소했습니다.');
+      render();
+    });
+    ['pfQty', 'pfAvg', 'pfPrice'].forEach(function(id) {
+      var el = $(id);
+      if (el) el.addEventListener('input', pfPreview);
+    });
+    $('pfList').addEventListener('click', function(ev) {
+      var t = ev.target;
+      var btn = (t && t.closest) ? t.closest('button[data-act]') : null;
+      if (!btn) return;
+      var row = btn.closest('.pf-item');
+      var id = row ? row.getAttribute('data-id') : null;
+      var act = btn.getAttribute('data-act');
+      if (act === 'edit') pfEdit(id);
+      else if (act === 'del') pfDelete(id);
+      else if (act === 'avg') {
+        var h = pfFind(id);
+        if (h) pfJumpAvg(h);
+      }
+    });
+    $('pfCsvBtn').addEventListener('click', pfCsv);
+    $('pfJsonBtn').addEventListener('click', pfExportJson);
+    $('pfImportBtn').addEventListener('click', function() { $('pfFile').click(); });
+    $('pfFile').addEventListener('change', function() {
+      var input = $('pfFile');
+      var f = input.files && input.files[0];
+      if (f) pfImportFile(f);
+      input.value = '';
+    });
+  }
+
+  /* ---------- 탭 2: 양도소득세 ---------- */
   function taxCalc() {
     var s = state.tax;
     var r = state.rate || 0;
@@ -1207,44 +2108,67 @@
     };
   }
 
+  function avgMoney(n) {
+    return state.avg.market === 'KR' ? fmtWon(n) : fmtUsd(n);
+  }
+
   function renderAvg() {
     var s = state.avg, c = avgCalc();
+    var isKr = s.market === 'KR';
 
     $('avgAddQtyField').hidden = (s.mode !== 'qty');
     $('avgAddAmtField').hidden = (s.mode !== 'amount');
 
-    $('avgHero').innerHTML = fmtUsd(c.avg);
-    var sub = '총 ' + comma(c.qty) + '주 · 총 매수금액 ' + fmtUsd(c.cost) + ' (약 ' + fmtWon(c.cost * state.rate) + ')';
+    /* 통화 표기 (미국=$, 국내=원) */
+    var unit = isKr ? '원' : '$';
+    $('avgPriceUnit').textContent = unit;
+    $('avgAddAmtUnit').textContent = unit;
+    $('avgAddPriceUnit').textContent = unit;
+    $('avgCurUnit').textContent = unit;
+    $('avgTargetUnit').textContent = unit;
+    $('avgRowCostUsdWrap').hidden = isKr;
+    $('avgRowCostKrwLabel').textContent = isKr ? '총 매수금액 (원)' : '총 매수금액 (원화)';
+    Array.prototype.forEach.call($('avgMarketSeg').querySelectorAll('.seg-btn'), function(b) {
+      var on = b.getAttribute('data-market') === (isKr ? 'KR' : 'US');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    $('avgHero').innerHTML = avgMoney(c.avg);
+    var sub = '총 ' + comma(c.qty) + '주 · 총 매수금액 ' + avgMoney(c.cost);
+    if (!isKr) sub += ' (약 ' + fmtWon(c.cost * state.rate) + ')';
     if (isFinite(c.need)) {
       sub += ' · 본전까지 ' + fmtPct(c.need);
     }
     $('avgHeroSub').textContent = sub;
 
     $('avgStatQty').textContent = comma(c.qty) + '주';
-    $('avgStatCost').textContent = fmtUsd(c.cost);
+    $('avgStatCost').textContent = avgMoney(c.cost);
     $('avgStatNeed').textContent = isFinite(c.need) ? fmtPct(c.need) : '—';
 
-    v('avgRowNew', fmtUsd(c.avg));
-    v('avgRowChange', fmtUsd(s.price) + ' → ' + fmtUsd(c.avg) + ' (' + fmtPct(c.changePct) + ')', c.changePct);
+    v('avgRowNew', avgMoney(c.avg));
+    v('avgRowChange', avgMoney(s.price) + ' → ' + avgMoney(c.avg) + ' (' + fmtPct(c.changePct) + ')', c.changePct);
     v('avgRowQty', comma(c.qty) + '주');
     v('avgRowAddQty', qtyText(c.q2) + '주');
     v('avgRowCostUsd', fmtUsd(c.cost));
-    v('avgRowCostKrw', fmtWon(c.cost * state.rate));
-    v('avgRowNeed', isFinite(c.need) ? fmtPct(c.need) + ' (' + fmtUsd(c.avg) + '까지)' : '현재 주가를 넣어 주세요');
+    v('avgRowCostKrw', fmtWon(isKr ? c.cost : c.cost * state.rate));
+    v('avgRowNeed', isFinite(c.need) ? fmtPct(c.need) + ' (' + avgMoney(c.avg) + '까지)' : '현재 주가를 넣어 주세요');
     if (isFinite(c.profitUsd)) {
-      v('avgRowTargetProfit', fmtUsd(c.profitUsd) + ' (약 ' + fmtWon(c.profitUsd * state.rate) + ')', c.profitUsd);
+      v('avgRowTargetProfit', avgMoney(c.profitUsd) + (isKr ? '' : ' (약 ' + fmtWon(c.profitUsd * state.rate) + ')'), c.profitUsd);
       v('avgRowTargetPct', fmtPct(c.profitPct), c.profitPct);
     } else {
       v('avgRowTargetProfit', '목표 매도가를 넣어 주세요');
       v('avgRowTargetPct', '—');
     }
     if (isFinite(c.curPlUsd)) {
-      v('avgRowCurPl', fmtUsd(c.curPlUsd) + ' (' + fmtPct(c.curPlPct) + ')', c.curPlUsd);
+      v('avgRowCurPl', avgMoney(c.curPlUsd) + ' (' + fmtPct(c.curPlPct) + ')', c.curPlUsd);
     } else {
       v('avgRowCurPl', '현재 주가를 넣어 주세요');
     }
 
-    $('avgNote').innerHTML = '원화 금액은 적용 환율 <b>' + comma2(state.rate) + '원/$</b>로 환산한 참고값입니다. 위쪽 적용 환율 칸에서 바꿀 수 있습니다.';
+    $('avgNote').innerHTML = isKr
+      ? '국내 종목은 <b>원화 기준</b>으로 계산합니다. 미국 종목을 계산하려면 위에서 <b>미국 (USD)</b>를 고르세요.'
+      : '원화 금액은 적용 환율 <b>' + comma2(state.rate) + '원/$</b>로 환산한 참고값입니다. 위쪽 적용 환율 칸에서 바꿀 수 있습니다.';
   }
 
   function setAvgMode(m) {
@@ -1263,6 +2187,33 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    render();
+  }
+
+  function avgFillFields() {
+    var s = state.avg, isKr = s.market === 'KR';
+    $('avgQty').value = comma(s.qty);
+    $('avgPrice').value = isKr ? comma(s.price) : comma2(s.price);
+    $('avgAddQty').value = isKr ? comma(s.addQty) : comma2(s.addQty);
+    $('avgAddAmt').value = isKr ? comma(s.addAmt) : comma2(s.addAmt);
+    $('avgAddPrice').value = isKr ? comma(s.addPrice) : comma2(s.addPrice);
+    $('avgCur').value = isKr ? comma(s.cur) : comma2(s.cur);
+    $('avgTarget').value = isKr ? comma(s.target) : comma2(s.target);
+  }
+
+  function setAvgMarket(m) {
+    m = (m === 'KR') ? 'KR' : 'US';
+    var s = state.avg;
+    if (s.market === m) { render(); return; }
+    var r = state.rate > 0 ? state.rate : 1;
+    var conv = function(x) { return (m === 'KR') ? Math.round(x * r) : round2(x / r); };
+    s.price = conv(s.price);
+    s.addPrice = conv(s.addPrice);
+    s.cur = conv(s.cur);
+    s.target = conv(s.target);
+    s.addAmt = conv(s.addAmt);
+    s.market = m;
+    avgFillFields();
     render();
   }
 
@@ -1310,6 +2261,7 @@
 
   /* ---------- 전체 렌더 ---------- */
   function render() {
+    renderPf();
     renderTax();
     renderAvg();
     renderFx();
@@ -1339,18 +2291,15 @@
     $('globalRate').value = comma2(state.rate);
     $('taxSellRate').value = comma2(state.rate);
 
+    /* 탭 1: 내 포트폴리오 (저장된 목록 불러오기 + 폼 연결) */
+    pfInit();
+
     $('taxGain').value = comma(state.tax.gain);
     $('taxLoss').value = comma(state.tax.loss);
     $('taxLossStock').value = comma(state.tax.lossStock);
     $('taxHarvest').value = comma(state.tax.harvest);
 
-    $('avgQty').value = comma(state.avg.qty);
-    $('avgPrice').value = comma2(state.avg.price);
-    $('avgAddQty').value = comma(state.avg.addQty);
-    $('avgAddAmt').value = comma(state.avg.addAmt);
-    $('avgAddPrice').value = comma2(state.avg.addPrice);
-    $('avgCur').value = comma2(state.avg.cur);
-    $('avgTarget').value = comma2(state.avg.target);
+    avgFillFields();
 
     $('fxBuyPrice').value = comma2(state.fx.buyPrice);
     $('fxBuyRate').value = comma2(state.fx.buyRate);
@@ -1438,17 +2387,21 @@
       render();
     });
 
-    /* 탭 2 */
+    /* 탭 3 */
     Array.prototype.forEach.call($('avgModeSeg').querySelectorAll('.seg-btn'), function(b) {
       b.addEventListener('click', function() { setAvgMode(b.getAttribute('data-mode')); });
     });
+    Array.prototype.forEach.call($('avgMarketSeg').querySelectorAll('.seg-btn'), function(b) {
+      b.addEventListener('click', function() { setAvgMarket(b.getAttribute('data-market')); });
+    });
+    var avgDec = function() { return state.avg.market === 'KR' ? 0 : 2; };
     bindInput('avgQty', function(n) { state.avg.qty = Math.max(0, n); }, 0);
-    bindInput('avgPrice', function(n) { state.avg.price = Math.max(0, n); }, 2);
-    bindInput('avgAddQty', function(n) { state.avg.addQty = Math.max(0, n); }, 2);
-    bindInput('avgAddAmt', function(n) { state.avg.addAmt = Math.max(0, n); }, 2);
-    bindInput('avgAddPrice', function(n) { state.avg.addPrice = Math.max(0, n); }, 2);
-    bindInput('avgCur', function(n) { state.avg.cur = Math.max(0, n); }, 2);
-    bindInput('avgTarget', function(n) { state.avg.target = Math.max(0, n); }, 2);
+    bindInput('avgPrice', function(n) { state.avg.price = Math.max(0, n); }, avgDec);
+    bindInput('avgAddQty', function(n) { state.avg.addQty = Math.max(0, n); }, avgDec);
+    bindInput('avgAddAmt', function(n) { state.avg.addAmt = Math.max(0, n); }, avgDec);
+    bindInput('avgAddPrice', function(n) { state.avg.addPrice = Math.max(0, n); }, avgDec);
+    bindInput('avgCur', function(n) { state.avg.cur = Math.max(0, n); }, avgDec);
+    bindInput('avgTarget', function(n) { state.avg.target = Math.max(0, n); }, avgDec);
 
     /* 탭 3 */
     bindInput('fxBuyPrice', function(n) { state.fx.buyPrice = Math.max(0, n); }, 2);

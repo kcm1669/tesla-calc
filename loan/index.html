@@ -1248,9 +1248,13 @@
     var worst = order.slice().sort(function(x, y) { return all[y].totalInterest - all[x].totalInterest; })[0];
     var diff = all[worst].totalInterest - all[best].totalInterest;
     var sum = '';
-    sum += rowHTML('총 이자 <small style="display:inline;color:var(--muted)">가장 적은 방식</small>', METHOD_LABEL[best], fmtWon(all[best].totalInterest));
-    sum += rowHTML('총 이자 <small style="display:inline;color:var(--muted)">가장 많은 방식</small>', METHOD_LABEL[worst], fmtWon(all[worst].totalInterest));
-    sum += rowTotalHTML('방식에 따라 갈리는 이자', '같은 조건에서 ' + fmtWon(diff) + ' 차이', fmtWon(diff));
+    if (diff < 1) {
+      sum += rowHTML('세 방식의 총 이자', '금리가 0%면 상환 방식과 관계없이 같습니다', fmtWon(all.equal.totalInterest));
+    } else {
+      sum += rowHTML('총 이자 <small style="display:inline;color:var(--muted)">가장 적은 방식</small>', METHOD_LABEL[best], fmtWon(all[best].totalInterest));
+      sum += rowHTML('총 이자 <small style="display:inline;color:var(--muted)">가장 많은 방식</small>', METHOD_LABEL[worst], fmtWon(all[worst].totalInterest));
+      sum += rowTotalHTML('방식에 따라 갈리는 이자', '같은 조건에서 ' + fmtWon(diff) + ' 차이', fmtWon(diff));
+    }
     sum += rowHTML('현재 방식의 이자 비중', '총 상환금액 중 이자', c.totalPay > 0 ? pctPlain((c.totalInterest / c.totalPay) * 100) : '—');
     $('loanSummaryRows').innerHTML = sum;
 

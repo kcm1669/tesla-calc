@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="마라톤 거리·페이스 계산기 — 목표 기록으로 필요 페이스와 5K·10K·하프 구간 통과 시간(스플릿)을, 내 페이스로 5K·10K·하프·풀코스 완주 예상 시간을 바로 계산합니다. 훈련 페이스 가이드 포함.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="생활 계산기 툴박스">
+<meta property="og:title" content="마라톤 거리·페이스 계산기">
+<meta property="og:description" content="목표 기록으로 필요 페이스와 구간별 통과 시간을, 내 페이스로 종목별 완주 예상 시간을 바로 계산해 보세요.">
+<meta property="og:url" content="https://kcm1669.github.io/tesla-calc/marathon/">
+<link rel="canonical" href="https://kcm1669.github.io/tesla-calc/marathon/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="마라톤 거리·페이스 계산기">
+<meta name="twitter:description" content="목표 기록으로 필요 페이스와 구간별 통과 시간, 내 페이스로 종목별 완주 예상 시간을 계산합니다.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<title>마라톤 거리·페이스 계산기 | 느린작가의 웹툴</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --card-sub: #f0f2f5;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #e11d48;
+    --accent-soft: #ffe4e6;
+    --accent-text: #be123c;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --card: #151c28;
+      --card-sub: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a364a;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-text: #fda4af;
+      --teal: #5eead4;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .backlink {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 2px;
+  }
+  .backlink:hover { color: var(--accent-text); }
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 740px) {
+    .grid { grid-template-columns: 1.06fr 0.94fr; align-items: start; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label.field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  label.field-label span.hint {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: right;
+  }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input[type="number"]:focus { border-color: var(--accent); }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+  .preset-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .preset-tab {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .preset-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .time-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .time-cell { position: relative; }
+  .time-cell input[type="number"] { padding-right: 26px; text-align: right; font-family: var(--mono); }
+  .time-cell .unit {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11.5px;
+    color: var(--muted);
+    pointer-events: none;
+    font-weight: 600;
+  }
+  .pace-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .pace-row .unit-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mode-tab {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .mode-tab.active {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .delta-field { margin-top: 8px; }
+  .delta-field[hidden] { display: none; }
+
+  .result-hero {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .hero-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .hero-price {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 2px 0 2px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .hero-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .hero-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .hero-stat .k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-stat .v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .split-head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    padding: 0 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .split-head .r { text-align: right; }
+  .split-list { display: flex; flex-direction: column; }
+  .split-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 4px;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .split-row:last-child { border-bottom: 0; }
+  .split-km { font-weight: 600; white-space: nowrap; }
+  .split-time {
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .split-pace {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+    min-width: 56px;
+  }
+  .split-row.finish {
+    background: var(--teal-soft);
+    border-radius: 9px;
+    border-bottom: 0;
+    margin-top: 4px;
+    padding: 9px 8px;
+    font-weight: 800;
+  }
+  .split-row.finish .split-km { color: var(--teal); font-weight: 800; }
+  .split-row.finish .split-pace { color: var(--teal); font-weight: 700; }
+  .empty-note {
+    padding: 14px 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat {
+    background: var(--card-sub);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 11px;
+    min-width: 0;
+  }
+  .stat .k {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .stat .v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .guide-list { display: flex; flex-direction: column; gap: 7px; }
+  .guide-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--card-sub);
+  }
+  .guide-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .guide-name b { font-size: 12.5px; font-weight: 700; }
+  .guide-name span { font-size: 11px; color: var(--muted); }
+  .guide-pace {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .guide-pace small { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .guide-row.mp { background: var(--accent-soft); }
+  .guide-row.mp .guide-name b { color: var(--accent-text); }
+  .note-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--card-sub);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .note-box b { color: var(--text); }
+  .blog-foot {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .blog-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .blog-foot a:hover { opacity: 0.88; }
+  @media (max-width: 400px) {
+    h1 { font-size: 20px; }
+    .hero-price { font-size: 27px; }
+    .hero-stat .v { font-size: 12.5px; }
+    .split-row { font-size: 12.5px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <a class="backlink" href="../">← 전체 툴 보기</a>
+    <div class="badge-row">
+      <span class="badge">🏃 RUNNING</span>
+      <span class="badge badge-teal">입력하면 바로 계산</span>
+      <span class="badge badge-warn">기록은 참고용</span>
+    </div>
+    <h1>마라톤 거리·페이스 계산기</h1>
+    <p class="sub">목표 기록으로 필요 페이스와 구간 통과 시간을, 내 페이스로 종목별 완주 시간을 바로 계산해요.</p>
+  </div>
+
+  <!-- 1. 목표 기록 → 페이스 + 스플릿 -->
+  <div class="grid">
+    <div class="card">
+      <p class="section-title">1. 목표 기록 입력</p>
+
+      <div class="field">
+        <div class="preset-tabs" id="distTabs">
+          <button type="button" class="preset-tab" data-dist="k5">5K</button>
+          <button type="button" class="preset-tab" data-dist="k10">10K</button>
+          <button type="button" class="preset-tab" data-dist="half">하프</button>
+          <button type="button" class="preset-tab active" data-dist="full">풀코스</button>
+          <button type="button" class="preset-tab" data-dist="custom">직접</button>
+        </div>
+      </div>
+
+      <div class="field delta-field" id="customField" hidden>
+        <label class="field-label" for="customKm">거리 직접 입력 <span class="hint">km 단위 · 소수점 가능</span></label>
+        <input type="number" id="customKm" value="30" min="0.5" max="200" step="0.1" inputmode="decimal" aria-label="직접 거리(km)">
+      </div>
+
+      <div class="field">
+        <label class="field-label">목표 시간 <span class="hint" id="distHint">풀코스 42.195 km</span></label>
+        <div class="time-row">
+          <div class="time-cell">
+            <input type="number" id="gH" value="3" min="0" max="12" step="1" inputmode="numeric" aria-label="목표 시간 시">
+            <span class="unit">시</span>
+          </div>
+          <div class="time-cell">
+            <input type="number" id="gM" value="30" min="0" max="59" step="1" inputmode="numeric" aria-label="목표 시간 분">
+            <span class="unit">분</span>
+          </div>
+          <div class="time-cell">
+            <input type="number" id="gS" value="0" min="0" max="59" step="1" inputmode="numeric" aria-label="목표 시간 초">
+            <span class="unit">초</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">페이스 분배 <span class="hint" id="splitHint">전 구간 같은 페이스</span></label>
+        <div class="mode-tabs" id="modeTabs">
+          <button type="button" class="mode-tab active" data-mode="even">이븐</button>
+          <button type="button" class="mode-tab" data-mode="neg">네거티브</button>
+          <button type="button" class="mode-tab" data-mode="pos">포지티브</button>
+        </div>
+        <div class="delta-field" id="deltaField" hidden>
+          <label class="field-label" for="splitDelta">후반 차이 <span class="hint">초/km</span></label>
+          <input type="number" id="splitDelta" value="5" min="1" max="30" step="1" inputmode="numeric" aria-label="네거티브 스플릿 차이(초/km)">
+        </div>
+      </div>
+
+      <div class="note-box">
+        네거티브 스플릿은 <b>전반을 조금 늦게, 후반을 그만큼 빠르게</b> 나누는 계산이에요.
+        전체 기록은 그대로 유지되고 구간 페이스만 달라져요.
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">목표 페이스 · 구간 통과 시간</p>
+
+      <div class="result-hero">
+        <div class="hero-label">목표 기록</div>
+        <div class="hero-price" id="goalTime">3:30:00</div>
+        <div class="hero-sub" id="goalSub">풀코스 42.195 km 기준</div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="k">평균 페이스 /km</span>
+            <span class="v" id="paceKm">4'59"</span>
+          </div>
+          <div class="hero-stat">
+            <span class="k">평균 페이스 /mi</span>
+            <span class="v" id="paceMi">8'01"</span>
+          </div>
+          <div class="hero-stat">
+            <span class="k">평균 속도</span>
+            <span class="v" id="speed">12.1 kph</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-head">
+        <span>구간</span>
+        <span class="r">통과 시간</span>
+        <span class="r">구간 페이스</span>
+      </div>
+      <div class="split-list" id="splitList"></div>
+      <div class="empty-note" id="splitEmpty" hidden>목표 시간과 거리를 입력하면 구간 통과 시간이 표시됩니다.</div>
+    </div>
+  </div>
+
+  <!-- 2. 내 페이스 → 종목별 완주 / 3. 훈련 페이스 가이드 -->
+  <div class="grid">
+    <div class="card">
+      <p class="section-title">2. 내 페이스 → 종목별 완주 예상</p>
+
+      <div class="field">
+        <label class="field-label">1 km 페이스 <span class="hint">분 / 초</span></label>
+        <div class="pace-row">
+          <div class="time-cell">
+            <input type="number" id="pM" value="4" min="1" max="20" step="1" inputmode="numeric" aria-label="페이스 분">
+            <span class="unit">분</span>
+          </div>
+          <div class="time-cell">
+            <input type="number" id="pS" value="59" min="0" max="59" step="1" inputmode="numeric" aria-label="페이스 초">
+            <span class="unit">초</span>
+          </div>
+          <span class="unit-pill">/km</span>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="paceOut">
+        <div class="stat"><span class="k">5K</span><span class="v">24:55</span></div>
+        <div class="stat"><span class="k">10K</span><span class="v">49:50</span></div>
+        <div class="stat"><span class="k">하프 21.0975K</span><span class="v">1:45:07</span></div>
+        <div class="stat"><span class="k">풀코스 42.195K</span><span class="v">3:30:15</span></div>
+      </div>
+
+      <div class="note-box">
+        <b id="paceNote">4'59"/km</b> 기준 계산이에요. 실제 완주는 코스 고저차·날씨·급수에 따라 달라집니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">3. 훈련 페이스 가이드</p>
+
+      <div class="field">
+        <label class="field-label" for="recDist">현재 기록 종목</label>
+        <select id="recDist">
+          <option value="5">5K</option>
+          <option value="10" selected>10K</option>
+          <option value="21.0975">하프 (21.0975 km)</option>
+          <option value="42.195">풀코스 (42.195 km)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">현재 기록 시간 <span class="hint" id="recHint">10K 기준</span></label>
+        <div class="time-row">
+          <div class="time-cell">
+            <input type="number" id="rH" value="0" min="0" max="12" step="1" inputmode="numeric" aria-label="기록 시간 시">
+            <span class="unit">시</span>
+          </div>
+          <div class="time-cell">
+            <input type="number" id="rM" value="49" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 분">
+            <span class="unit">분</span>
+          </div>
+          <div class="time-cell">
+            <input type="number" id="rS" value="50" min="0" max="59" step="1" inputmode="numeric" aria-label="기록 시간 초">
+            <span class="unit">초</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-list" id="guideList"></div>
+
+      <div class="note-box">
+        기록을 <b>리겔 공식</b>으로 풀코스 환산한 뒤(<span id="eqFull">3:30:15</span>) 권장 페이스를 계산한 참고치예요.
+        개인차가 크니 몸 상태와 훈련량에 맞춰 조정하세요.
+      </div>
+    </div>
+  </div>
+
+  <footer class="blog-foot">
+    <span>🏃 느린작가의 세계 마라톤 도전기 · 타이베이 마라톤 후기 보러가기</span>
+    <a href="https://run7.tistory.com/category/Running" target="_blank" rel="noopener">후기 보러가기 →</a>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const DIST = { k5: 5, k10: 10, half: 21.0975, full: 42.195 };
+  const MARATHON = 42.195;
+
+  const $ = function(id) { return document.getElementById(id); };
+
+  let distKey = 'full';
+  let mode = 'even';
+
+  function num(id) {
+    const v = parseFloat($(id).value);
+    return isFinite(v) ? v : 0;
+  }
+
+  function hms(hId, mId, sId) {
+    return num(hId) * 3600 + num(mId) * 60 + num(sId);
+  }
+
+  function fmtKm(km) {
+    if (Math.abs(km - Math.round(km)) < 0.00005) return String(Math.round(km));
+    return String(Math.round(km * 10000) / 10000);
+  }
+
+  function fmtTime(sec) {
+    const t = Math.round(sec);
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = t % 60;
+    if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function fmtPace(secPerKm) {
+    const t = Math.round(secPerKm);
+    const m = Math.floor(t / 60);
+    const s = t % 60;
+    return m + "'" + String(s).padStart(2, '0') + '"';
+  }
+
+  function currentDistance() {
+    if (distKey === 'custom') {
+      const v = num('customKm');
+      return v > 0 ? v : 0;
+    }
+    return DIST[distKey];
+  }
+
+  function currentDelta() {
+    if (mode === 'even') return 0;
+    const d = num('splitDelta');
+    return d > 0 ? d : 0;
+  }
+
+  // 구간 모델: 전반 (D/2)는 avg + d, 후반은 avg - d (네거티브)
+  function timeAt(km, D, avg, d) {
+    if (km <= 0) return 0;
+    const half = D / 2;
+    const first = avg + (mode === 'neg' ? d : mode === 'pos' ? -d : 0);
+    const second = avg + (mode === 'neg' ? -d : mode === 'pos' ? d : 0);
+    if (km <= half) return km * first;
+    return half * first + (km - half) * second;
+  }
+
+  function renderGoal() {
+    const D = currentDistance();
+    const T = hms('gH', 'gM', 'gS');
+    const valid = D > 0 && T > 0;
+    const avg = valid ? T / D : 0;
+
+    $('distHint').textContent = D > 0 ? '거리 ' + fmtKm(D) + ' km' : '거리를 입력하세요';
+    $('goalSub').textContent = D > 0 ? fmtKm(D) + ' km 기준' : '거리를 입력하세요';
+
+    if (!valid) {
+      $('goalTime').textContent = '—';
+      $('paceKm').textContent = '—';
+      $('paceMi').textContent = '—';
+      $('speed').textContent = '—';
+      $('splitList').innerHTML = '';
+      $('splitEmpty').hidden = false;
+      return;
+    }
+
+    $('goalTime').textContent = fmtTime(T);
+    $('paceKm').textContent = fmtPace(avg);
+    $('paceMi').textContent = fmtPace(avg * 1.609344);
+    $('speed').textContent = (3600 / avg).toFixed(1) + ' kph';
+
+    const d = currentDelta();
+    const marks = [5, 10, 15, 20, 21.0975, 25, 30, 35, 40];
+    const points = [];
+    for (let i = 0; i < marks.length; i++) {
+      const km = marks[i];
+      if (km < D - 0.001) {
+        points.push({ km: km, label: Math.abs(km - 21.0975) < 0.0005 ? '하프 (21.0975 km)' : km + ' km' });
+      }
+    }
+    points.push({ km: D, label: '완주 (' + fmtKm(D) + ' km)', finish: true });
+
+    let html = '';
+    let prevKm = 0;
+    let prevT = 0;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const t = timeAt(p.km, D, avg, d);
+      const segPace = (p.km - prevKm) > 0 ? (t - prevT) / (p.km - prevKm) : avg;
+      html += '<div class="split-row' + (p.finish ? ' finish' : '') + '">' +
+        '<span class="split-km">' + p.label + '</span>' +
+        '<span class="split-time">' + fmtTime(t) + '</span>' +
+        '<span class="split-pace">' + fmtPace(segPace) + '</span>' +
+        '</div>';
+      prevKm = p.km;
+      prevT = t;
+    }
+    $('splitList').innerHTML = html;
+    $('splitEmpty').hidden = true;
+  }
+
+  function splitLabel() {
+    if (mode === 'neg') return '전반 +' + num('splitDelta') + '초 · 후반 −' + num('splitDelta') + '초 /km';
+    if (mode === 'pos') return '전반 −' + num('splitDelta') + '초 · 후반 +' + num('splitDelta') + '초 /km';
+    return '전 구간 같은 페이스';
+  }
+
+  function renderPace() {
+    const p = num('pM') * 60 + num('pS');
+    const out = $('paceOut');
+    if (p <= 0) {
+      out.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">페이스를 입력하면 종목별 예상 완주 시간이 표시됩니다.</div>';
+      $('paceNote').textContent = '—';
+      return;
+    }
+    const targets = [
+      { k: '5K', d: 5 },
+      { k: '10K', d: 10 },
+      { k: '하프 21.0975K', d: 21.0975 },
+      { k: '풀코스 42.195K', d: 42.195 }
+    ];
+    let html = '';
+    for (let i = 0; i < targets.length; i++) {
+      html += '<div class="stat"><span class="k">' + targets[i].k + '</span>' +
+        '<span class="v">' + fmtTime(p * targets[i].d) + '</span></div>';
+    }
+    out.innerHTML = html;
+    $('paceNote').textContent = fmtPace(p) + '/km · ' + (3600 / p).toFixed(1) + ' kph';
+  }
+
+  function renderGuide() {
+    const D = parseFloat($('recDist').value);
+    const T = hms('rH', 'rM', 'rS');
+    const list = $('guideList');
+    $('recHint').textContent = fmtKm(D) + 'K 기준';
+
+    if (!(D > 0) || !(T > 0)) {
+      list.innerHTML = '<div class="empty-note">기록 시간을 입력하면 훈련 페이스가 표시됩니다.</div>';
+      $('eqFull').textContent = '—';
+      return;
+    }
+
+    const eqFull = T * Math.pow(MARATHON / D, 1.06);
+    const mp = eqFull / MARATHON;
+
+    const rows = [
+      { name: '이지런 (Easy)', desc: '대화가 되는 속도 · 회복주', r: 1.17, cls: '' },
+      { name: '롱런 (Long)', desc: '주 1회 90분 이상', r: 1.11, cls: '' },
+      { name: '마라톤 페이스 (MP)', desc: '목표 기록 페이스', r: 1.00, cls: ' mp' },
+      { name: '역치 (Threshold)', desc: '템포런 · 20~40분', r: 0.935, cls: '' },
+      { name: '인터벌 (5K)', desc: '400~1,000m 반복', r: 0.87, cls: '' }
+    ];
+
+    let html = '';
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      html += '<div class="guide-row' + row.cls + '">' +
+        '<span class="guide-name"><b>' + row.name + '</b><span>' + row.desc + '</span></span>' +
+        '<span class="guide-pace">' + fmtPace(mp * row.r) + '<small>/km</small></span>' +
+        '</div>';
+    }
+    list.innerHTML = html;
+    $('eqFull').textContent = fmtTime(eqFull);
+  }
+
+  function renderAll() {
+    $('splitHint').textContent = splitLabel();
+    renderGoal();
+    renderPace();
+    renderGuide();
+  }
+
+  // 거리 프리셋
+  const tabs = $('distTabs').querySelectorAll('.preset-tab');
+  for (let i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function() {
+      for (let j = 0; j < tabs.length; j++) tabs[j].classList.remove('active');
+      this.classList.add('active');
+      distKey = this.getAttribute('data-dist');
+      $('customField').hidden = distKey !== 'custom';
+      if (distKey === 'custom' && num('customKm') <= 0) $('customKm').value = 30;
+      renderAll();
+    });
+  }
+
+  // 페이스 분배 모드
+  const modes = $('modeTabs').querySelectorAll('.mode-tab');
+  for (let i = 0; i < modes.length; i++) {
+    modes[i].addEventListener('click', function() {
+      for (let j = 0; j < modes.length; j++) modes[j].classList.remove('active');
+      this.classList.add('active');
+      mode = this.getAttribute('data-mode');
+      $('deltaField').hidden = mode === 'even';
+      renderAll();
+    });
+  }
+
+  const inputs = ['gH', 'gM', 'gS', 'gS', 'customKm', 'splitDelta', 'pM', 'pS', 'rH', 'rM', 'rS'];
+  for (let i = 0; i < inputs.length; i++) {
+    const el = $(inputs[i]);
+    if (!el) continue;
+    el.addEventListener('input', renderAll);
+    el.addEventListener('change', renderAll);
+  }
+  $('recDist').addEventListener('change', renderAll);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

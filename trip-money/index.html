@@ -1233,6 +1233,11 @@
     }
   }
 
+  function resetForms() {
+    resetPreForm();
+    resetDnForm();
+  }
+
   /* ---------- 토스트 ---------- */
 
   function toast(msg, actionLabel, action) {
@@ -1363,6 +1368,7 @@
       ST.activeTrip = this.value;
       save();
       renderAll();
+      resetForms();
       setTab(currentTab());
     });
 
@@ -1380,6 +1386,7 @@
         ST.activeTrip = ST.trips[0].id;
         save();
         renderAll();
+        resetForms();
         toast('여행을 지웠습니다.');
       });
     });
@@ -1403,7 +1410,9 @@
             if (d != null && d >= 0) e.day = d + 1;
           });
         }
-        save(); renderAll(); closeTripModal(); toast('여행 정보를 저장했습니다.');
+        save(); renderAll(); closeTripModal();
+        resetForms();
+        toast('여행 정보를 저장했습니다.');
       } else {
         var nt = {
           id: uid('trip'), name: name, people: people, days: days, budget: budget, start: start,
@@ -1412,6 +1421,7 @@
         ST.trips.push(nt);
         ST.activeTrip = nt.id;
         save(); renderAll(); closeTripModal(); setTab('pre');
+        resetForms();
         toast('새 여행을 만들었습니다. 이제 경비를 넣어 보세요.');
       }
     });

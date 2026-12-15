@@ -682,7 +682,7 @@
       stats: ['mpa', 'kpa', 'knm2'],
       defUnit: 'mpa', defVal: 1,
       unitHint: '토목·건축에서는 MPa·kN/m² 단위를 씁니다',
-      note: '<b>1 kPa = 1 kN/m²</b> · <b>1 MPa = 1,000 kPa = 1,000 kN/m²</b> · 1 kgf/cm² = 98.0665 kPa · 1 tf/m² = 9.80665 kPa · 1 bar = 100 kPa · 1 atm = 101.325 kPa · 1 psi = 6.894757 kPa',
+      note: '<b>1 kPa = 1 kN/m²</b> · <b>1 MPa = 1 N/㎟ = 1,000 kPa = 1,000 kN/m²</b> · 1 kgf/cm² = 98.0665 kPa · 1 tf/m² = 9.80665 kPa · 1 bar = 100 kPa · 1 atm = 101.325 kPa · 1 psi = 6.894757 kPa',
       presets: [
         { label: '1 kPa', u: 'kpa', v: 1 }, { label: '100 kPa', u: 'kpa', v: 100 },
         { label: '1 MPa', u: 'mpa', v: 1 }, { label: '10 MPa', u: 'mpa', v: 10 },
@@ -691,7 +691,7 @@
       units: [
         { k: 'pa',     name: 'Pa',      sub: '파스칼 (N/㎡)', f: 0.001 },
         { k: 'kpa',    name: 'kPa',     sub: '킬로파스칼', f: 1 },
-        { k: 'mpa',    name: 'MPa',     sub: '메가파스칼 (N/㎟)', f: 1000 },
+        { k: 'mpa',    name: 'MPa',     sub: '메가파스칼', f: 1000 },
         { k: 'knm2',   name: 'kN/m²',   sub: '킬로뉴턴/㎡ (= kPa)', f: 1 },
         { k: 'kgfcm2', name: 'kgf/㎠',  sub: '킬로그램힘/㎠', f: 98.0665 },
         { k: 'tfm2',   name: 'tf/m²',   sub: '톤힘/㎡', f: 9.80665 },

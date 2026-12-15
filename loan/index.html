@@ -495,6 +495,52 @@
   table.data td.mname span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); }
   table.data tr.on td.mname span { color: var(--accent-text); }
 
+  /* 좁은 화면: 3종 비교표를 방식별 블록으로 */
+  @media (max-width: 620px) {
+    #cmpTable { min-width: 0; width: 100%; }
+    #cmpTable thead { display: none; }
+    #cmpTable, #cmpTable tbody { display: block; width: 100%; }
+    #cmpTable tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    #cmpTable tbody tr:last-child { border-bottom: 0; }
+    #cmpTable tbody tr.on {
+      background: var(--accent-soft);
+      border-radius: 12px;
+      border-bottom-color: transparent;
+    }
+    #cmpTable tbody td {
+      display: block;
+      width: auto;
+      border: 0;
+      padding: 4px 0;
+      text-align: left;
+      white-space: normal;
+      position: static;
+      background: transparent;
+      font-size: 13px;
+    }
+    #cmpTable tbody td.mname {
+      grid-column: 1 / -1;
+      padding: 0 0 6px;
+      font-size: 13.5px;
+    }
+    #cmpTable tbody td.num::before {
+      content: attr(data-label);
+      display: block;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 1px;
+    }
+    #cmpTable tbody tr.on td.num::before { color: var(--accent-text); opacity: .85; }
+  }
+
   .mini-btn {
     border: 1px solid var(--border);
     background: var(--card-sub);
@@ -1182,12 +1228,13 @@
     order.forEach(function(m) {
       var d = all[m];
       var desc = m === 'equal' ? '매달 같은 금액' : (m === 'principal' ? '원금 일정·납입금 감소' : '이자만 내다 만기 상환');
+      var firstLabel = L.grace > 0 ? '거치 후 납입금' : '첫 달 납입금';
       html += '<tr data-method="' + m + '"' + (m === L.method ? ' class="on"' : '') + '>'
         + '<td class="mname">' + METHOD_LABEL[m] + '<span>' + desc + '</span></td>'
-        + '<td class="num">' + (L.principal > 0 ? fmtWon(L.grace > 0 ? d.regular : d.first) : '—') + '</td>'
-        + '<td class="num">' + (L.principal > 0 ? fmtWon(d.last) : '—') + '</td>'
-        + '<td class="num">' + (L.principal > 0 ? fmtWon(d.totalInterest) : '—') + '</td>'
-        + '<td class="num">' + (L.principal > 0 ? fmtWon(d.totalPay) : '—') + '</td>'
+        + '<td class="num" data-label="' + firstLabel + '">' + (L.principal > 0 ? fmtWon(L.grace > 0 ? d.regular : d.first) : '—') + '</td>'
+        + '<td class="num" data-label="마지막 달">' + (L.principal > 0 ? fmtWon(d.last) : '—') + '</td>'
+        + '<td class="num" data-label="총 이자">' + (L.principal > 0 ? fmtWon(d.totalInterest) : '—') + '</td>'
+        + '<td class="num" data-label="총 상환금액">' + (L.principal > 0 ? fmtWon(d.totalPay) : '—') + '</td>'
         + '</tr>';
     });
     $('cmpBody').innerHTML = html;

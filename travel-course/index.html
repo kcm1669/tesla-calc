@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>여행 코스 뷰어 — 지도로 보는 해외여행 일정·동선 | 느린작가의 웹툴</title>
+<meta name="description" content="일본 다카마쓰·시코쿠, 북해도, 대만, 스페인, 이탈리아, 프랑스·스위스 가족여행의 실제 동선을 지도에서 날짜별로 넘겨 봅니다. Day 필터로 하루 동선만 모아 보고, 숙소·식당·관광지·렌터카·주차 위치와 구글 지도 길찾기까지 한 화면에서 확인하세요.">
+<link rel="canonical" href="https://kcm1669.github.io/tesla-calc/travel-course/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="느린작가의 웹툴">
+<meta property="og:title" content="여행 코스 뷰어 — 지도로 보는 해외여행 일정·동선">
+<meta property="og:description" content="6개 해외여행 코스를 날짜별 동선으로. Day 필터, 카테고리 뱃지, 구글 지도 길찾기까지.">
+<meta property="og:url" content="https://kcm1669.github.io/tesla-calc/travel-course/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="여행 코스 뷰어">
+<meta name="twitter:description" content="6개 해외여행 코스를 날짜별 동선으로 지도에서 확인하세요.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --card-sub: #f0f2f5;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #e11d48;
+    --accent-soft: #ffe4e6;
+    --accent-text: #be123c;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --chip: #ffffff;
+    --chip-on: #111827;
+    --chip-on-text: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --card: #151c28;
+      --card-sub: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a364a;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-text: #fda4af;
+      --teal: #5eead4;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --chip: #1e293b;
+      --chip-on: #f1f5f9;
+      --chip-on-text: #0b0f17;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 14px calc(36px + env(safe-area-inset-bottom)); }
+
+  header.top { margin-bottom: 16px; }
+  .eyebrow {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    color: var(--accent-text); background: var(--accent-soft);
+    padding: 3px 8px; border-radius: 999px; margin-bottom: 9px;
+  }
+  h1 { margin: 0 0 7px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .lead { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  /* ── 코스 선택 ── */
+  .courses {
+    display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px;
+    margin: 14px -14px 0; padding-left: 14px; padding-right: 14px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .courses::-webkit-scrollbar { display: none; }
+  .course-btn {
+    flex: none; display: flex; align-items: center; gap: 6px;
+    font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text);
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 13px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .course-btn .em { font-size: 15px; }
+  .course-btn:hover { border-color: var(--accent); }
+  .course-btn[aria-pressed="true"] {
+    background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on);
+  }
+
+  /* ── 코스 정보 ── */
+  .course-head {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; box-shadow: var(--shadow); margin-top: 6px;
+  }
+  .course-title { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .course-meta { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); }
+  .course-meta .dot { margin: 0 5px; opacity: .5; }
+  .course-summary { margin: 7px 0 0; font-size: 13px; color: var(--text); opacity: .85; }
+  .course-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 700; text-decoration: none;
+    padding: 7px 11px; border-radius: 9px; border: 1px solid var(--border);
+    color: var(--text); background: var(--card-sub);
+  }
+  .link-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+  .link-btn.primary { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+
+  /* ── 본문 레이아웃 ── */
+  .layout { display: block; margin-top: 12px; }
+  @media (min-width: 900px) {
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 16px; align-items: start; }
+    .map-col { position: sticky; top: 12px; }
+  }
+
+  /* ── Day 필터 ── */
+  .days {
+    display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px;
+    scrollbar-width: none;
+  }
+  .days::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex: none; font-family: inherit; cursor: pointer;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; font-size: 12px; font-weight: 700; line-height: 1.25;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    min-width: 58px;
+  }
+  .day-btn small { font-weight: 600; font-size: 10.5px; color: var(--muted); }
+  .day-btn:hover { border-color: var(--accent); }
+  .day-btn[aria-pressed="true"] {
+    background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on);
+  }
+  .day-btn[aria-pressed="true"] small { color: var(--chip-on-text); opacity: .75; }
+
+  /* ── 지도 ── */
+  #map {
+    height: 46vh; min-height: 300px; max-height: 520px;
+    border-radius: 14px; border: 1px solid var(--border);
+    box-shadow: var(--shadow); background: var(--card-sub); z-index: 0;
+  }
+  @media (min-width: 900px) { #map { height: 560px; max-height: 72vh; } }
+  .leaflet-container { font-family: inherit; background: var(--card-sub); }
+  .leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.4; }
+  .leaflet-popup-content b { display: block; margin-bottom: 4px; font-size: 13.5px; }
+  .leaflet-popup-content .pop-badge { font-size: 11.5px; color: var(--muted); }
+  .leaflet-popup-content a {
+    display: inline-block; margin-top: 7px; margin-right: 8px;
+    font-size: 12px; font-weight: 700; color: #1d4ed8; text-decoration: none;
+  }
+  .leaflet-popup-content a:hover { text-decoration: underline; }
+  .pin {
+    display: flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+    background: var(--c, #e11d48); color: #fff;
+    font-size: 11px; font-weight: 800; line-height: 1;
+    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+  .pin > span { transform: rotate(45deg); }
+  .pin.active { box-shadow: 0 0 0 3px rgba(225, 29, 72, .35), 0 1px 6px rgba(0,0,0,.4); }
+  .map-note { margin: 7px 2px 0; font-size: 11.5px; color: var(--muted); }
+
+  /* ── 일정 리스트 ── */
+  .list-col { margin-top: 14px; }
+  @media (min-width: 900px) { .list-col { margin-top: 0; max-height: 560px; overflow-y: auto; padding-right: 2px; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .legend span {
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .daygroup { margin-bottom: 14px; }
+  .daygroup-head {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    padding: 0 2px 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  }
+  .daygroup-head .dg-day {
+    font-size: 12.5px; font-weight: 800; color: #fff; background: var(--c, #555);
+    padding: 2px 8px; border-radius: 7px;
+  }
+  .daygroup-head .dg-title { font-size: 13px; font-weight: 700; }
+  .daygroup-head .dg-date { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .daygroup-head .dg-count { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+  ol.items { list-style: none; margin: 0; padding: 0; }
+  ol.items li {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 8px 8px; border-radius: 10px;
+    background: var(--card); border: 1px solid transparent;
+  }
+  ol.items li + li { margin-top: 3px; }
+  ol.items li.active { border-color: var(--accent); background: var(--accent-soft); }
+  .num {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: #fff; background: var(--c, #6b7280);
+    margin-top: 1px; cursor: pointer;
+  }
+  .body { flex: 1 1 auto; min-width: 0; }
+  .name {
+    display: block; font-size: 13px; font-weight: 600; letter-spacing: -.01em;
+    overflow-wrap: anywhere; cursor: pointer;
+  }
+  .cat {
+    display: inline-block; margin-top: 3px;
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    background: var(--card-sub); border-radius: 6px; padding: 1px 6px;
+  }
+  .acts { flex: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .acts a {
+    font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    color: var(--accent-text); background: var(--accent-soft);
+    border-radius: 7px; padding: 4px 7px; line-height: 1.1;
+  }
+  .acts a.dir { color: var(--teal); background: var(--teal-soft); }
+  .acts a:hover { filter: brightness(.96); }
+
+  /* ── 하단 배너 ── */
+  .banners { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 22px; }
+  @media (min-width: 620px) { .banners { grid-template-columns: 1fr 1fr; } }
+  .banner {
+    display: flex; align-items: center; gap: 11px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; text-decoration: none; color: inherit; box-shadow: var(--shadow);
+  }
+  .banner:hover { border-color: var(--accent); }
+  .banner .ico { font-size: 22px; }
+  .banner .bt { font-size: 14px; font-weight: 800; }
+  .banner .bd { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .banner .go { margin-left: auto; color: var(--accent-text); font-weight: 800; font-size: 13px; }
+
+  footer.foot {
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between;
+  }
+  footer.foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+  footer.foot a:hover { color: var(--accent-text); border-color: var(--accent); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow">느린작가의 웹툴</span>
+    <h1>🗺️ 여행 코스 뷰어</h1>
+    <p class="lead">6번의 가족 해외여행 실제 동선을 지도에서 날짜별로 넘겨 봅니다. 코스를 고르고 Day 버튼을 누르면 그날의 핀과 동선만 남습니다.</p>
+  </header>
+
+  <nav class="courses" id="courses" aria-label="여행 코스 선택"></nav>
+
+  <section class="course-head" id="courseHead">
+    <h2 class="course-title" id="cTitle">불러오는 중…</h2>
+    <p class="course-meta" id="cMeta"></p>
+    <p class="course-summary" id="cSummary"></p>
+    <div class="course-actions" id="cActions"></div>
+  </section>
+
+  <div class="layout">
+    <div class="map-col">
+      <div class="days" id="days" role="group" aria-label="날짜 선택"></div>
+      <div id="map" role="application" aria-label="여행 동선 지도"></div>
+      <p class="map-note">핀을 누르면 장소 이름과 구글 지도 링크가 열립니다. 점선은 그날의 이동 순서를 이은 선입니다.</p>
+    </div>
+
+    <div class="list-col">
+      <div class="legend" id="legend"></div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <section class="banners">
+    <a class="banner" href="../trip-money/">
+      <span class="ico">🧳</span>
+      <span><span class="bt">트립 머니북</span><span class="bd">여행 경비를 통화 그대로 기록하고 원화로 자동 환산</span></span>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="banner" href="../fx/">
+      <span class="ico">💱</span>
+      <span><span class="bt">실시간 환율 계산기</span><span class="bd">달러·엔·유로·위안·대만달러 160여 개 통화</span></span>
+      <span class="go">열기 →</span>
+    </a>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 느린작가</span>
+    <span>여행기와 지도는 <a href="https://run7.tistory.com" target="_blank" rel="noopener">느린작가 블로그</a>에 있습니다. · <a href="../">생활 계산기 툴박스</a></span>
+  </footer>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="courses.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = window.TRAVEL_COURSES || [];
+  var CAT = {
+    airport: { label: '공항', emoji: '✈️' },
+    hotel:   { label: '숙소', emoji: '🛏️' },
+    food:    { label: '식당', emoji: '🍽️' },
+    sight:   { label: '관광', emoji: '📸' },
+    rental:  { label: '렌터카', emoji: '🚗' },
+    parking: { label: '주차', emoji: '🅿️' },
+    ferry:   { label: '페리·항구', emoji: '⛴️' },
+    station: { label: '역·교통', emoji: '🚉' },
+    onsen:   { label: '온천', emoji: '♨️' },
+    shopping:{ label: '쇼핑', emoji: '🛍️' }
+  };
+  var CAT_ORDER = ['airport', 'hotel', 'food', 'sight', 'rental', 'parking', 'ferry', 'station', 'onsen', 'shopping'];
+
+  var elCourses = document.getElementById('courses');
+  var elDays = document.getElementById('days');
+  var elList = document.getElementById('list');
+  var elLegend = document.getElementById('legend');
+  var elTitle = document.getElementById('cTitle');
+  var elMeta = document.getElementById('cMeta');
+  var elSummary = document.getElementById('cSummary');
+  var elActions = document.getElementById('cActions');
+  var mapEl = document.getElementById('map');
+
+  var map = null;
+  var layers = {};        // dayId -> L.LayerGroup
+  var markers = {};       // dayId+i -> marker
+  var rows = {};          // dayId+i -> li
+  var course = null;
+  var dayFilter = 'all';
+  var activeKey = null;
+  var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function placeUrl(it) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + it.lat + ',' + it.lng;
+  }
+  function dirUrl(from, to) {
+    return 'https://www.google.com/maps/dir/?api=1&origin=' + from.lat + ',' + from.lng +
+           '&destination=' + to.lat + ',' + to.lng + '&travelmode=driving';
+  }
+
+  /* ── 지도 ── */
+  function initMap() {
+    map = L.map(mapEl, {
+      scrollWheelZoom: false,
+      zoomControl: true,
+      worldCopyJump: true,
+      attributionControl: true
+    });
+    var tiles = isDark
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    L.tileLayer(tiles, {
+      maxZoom: 19,
+      subdomains: 'abcd',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    }).addTo(map);
+    map.setView([36.5, 127.5], 4);
+    map.on('click', function () { setActive(null); });
+  }
+
+  function pinIcon(num, color, active) {
+    return L.divIcon({
+      className: '',
+      html: '<div class="pin' + (active ? ' active' : '') + '" style="--c:' + color + '"><span>' + num + '</span></div>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 24],
+      popupAnchor: [0, -22]
+    });
+  }
+
+  function clearLayers() {
+    Object.keys(layers).forEach(function (k) { map.removeLayer(layers[k]); });
+    layers = {}; markers = {};
+  }
+
+  function buildLayers() {
+    clearLayers();
+    course.days.forEach(function (day) {
+      var g = L.layerGroup();
+      var pts = day.items.map(function (it) { return [it.lat, it.lng]; });
+
+      if (day.lines && day.lines.length) {
+        day.lines.forEach(function (path) {
+          L.polyline(path, { color: day.color, weight: 3, opacity: .7 }).addTo(g);
+        });
+      } else if (pts.length > 1) {
+        L.polyline(pts, { color: day.color, weight: 2.5, opacity: .62, dashArray: '6 7' }).addTo(g);
+      }
+
+      day.items.forEach(function (it, i) {
+        var key = day.id + '-' + i;
+        var prev = i > 0 ? day.items[i - 1] : null;
+        var pop = '<b>' + esc(it.name) + '</b>' +
+          '<span class="pop-badge">' + esc(day.day) + (day.date ? ' · ' + esc(day.date) : '') + ' · ' +
+          (CAT[it.cat] ? CAT[it.cat].emoji + ' ' + CAT[it.cat].label : '관광') + '</span><br>' +
+          '<a href="' + placeUrl(it) + '" target="_blank" rel="noopener">구글 지도에서 보기</a>' +
+          (prev ? '<a href="' + dirUrl(prev, it) + '" target="_blank" rel="noopener">이전 장소에서 길찾기</a>' : '');
+        var m = L.marker([it.lat, it.lng], { icon: pinIcon(i + 1, day.color, false), title: it.name });
+        m.bindPopup(pop, { maxWidth: 230 });
+        m.on('click', function () { setActive(key, false); });
+        m.addTo(g);
+        markers[key] = m;
+      });
+
+      layers[day.id] = g;
+    });
+  }
+
+  function visibleDays() {
+    return dayFilter === 'all' ? course.days : course.days.filter(function (d) { return d.id === dayFilter; });
+  }
+
+  function showLayers() {
+    Object.keys(layers).forEach(function (id) { map.removeLayer(layers[id]); });
+    var days = visibleDays();
+    days.forEach(function (d) { layers[d.id].addTo(map); });
+    fitTo(days);
+  }
+
+  function fitTo(days) {
+    var b = L.latLngBounds([]);
+    days.forEach(function (d) { d.items.forEach(function (it) { b.extend([it.lat, it.lng]); }); });
+    if (!b.isValid()) return;
+    var narrow = window.innerWidth < 900;
+    map.fitBounds(b, { padding: [narrow ? 26 : 34, narrow ? 26 : 34], maxZoom: 14 });
+  }
+
+  /* ── 코스 렌더 ── */
+  function renderCourseTabs() {
+    elCourses.innerHTML = '';
+    DATA.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'course-btn';
+      b.dataset.id = c.id;
+      b.innerHTML = '<span class="em">' + c.emoji + '</span><span>' + esc(c.label) + '</span>';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { selectCourse(c.id, 'all', true); });
+      elCourses.appendChild(b);
+    });
+  }
+
+  function selectCourse(id, day, updateHash) {
+    var c = DATA.filter(function (x) { return x.id === id; })[0] || DATA[0];
+    course = c;
+    dayFilter = day || 'all';
+    Array.prototype.forEach.call(elCourses.children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.id === c.id ? 'true' : 'false');
+    });
+
+    elTitle.textContent = c.emoji + ' ' + c.title;
+    elMeta.innerHTML = esc(c.period) + '<span class="dot">·</span>' + esc(c.span) +
+      '<span class="dot">·</span>' + c.n_days + '일 코스' +
+      '<span class="dot">·</span>장소 ' + c.n_items + '곳';
+    elSummary.textContent = c.summary;
+    elActions.innerHTML =
+      '<a class="link-btn primary" href="' + c.blog + '" target="_blank" rel="noopener">📝 ' + esc(c.blognote) + ' 보기</a>';
+
+    renderDayButtons();
+    buildLayers();
+    renderLegend();
+    renderList();
+    showLayers();
+    setActive(null);
+    if (updateHash) writeHash();
+  }
+
+  function renderDayButtons() {
+    elDays.innerHTML = '';
+    var all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'day-btn';
+    all.dataset.id = 'all';
+    all.innerHTML = '<span>전체</span><small>보기</small>';
+    all.setAttribute('aria-pressed', dayFilter === 'all' ? 'true' : 'false');
+    all.addEventListener('click', function () { setDay('all'); });
+    elDays.appendChild(all);
+
+    course.days.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day-btn';
+      b.dataset.id = d.id;
+      var label = d.day.replace('Day ', 'Day ');
+      b.innerHTML = '<span>' + esc(label) + '</span><small>' + esc(d.date || '') + '</small>';
+      b.setAttribute('aria-pressed', dayFilter === d.id ? 'true' : 'false');
+      b.addEventListener('click', function () { setDay(d.id); });
+      elDays.appendChild(b);
+    });
+  }
+
+  function setDay(id) {
+    dayFilter = id;
+    Array.prototype.forEach.call(elDays.children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false');
+    });
+    showLayers();
+    renderList();
+    setActive(null);
+    writeHash();
+  }
+
+  function renderLegend() {
+    var have = {};
+    course.days.forEach(function (d) { d.items.forEach(function (it) { have[it.cat] = (have[it.cat] || 0) + 1; }); });
+    elLegend.innerHTML = CAT_ORDER.filter(function (k) { return have[k]; }).map(function (k) {
+      return '<span>' + CAT[k].emoji + ' ' + CAT[k].label + ' ' + have[k] + '</span>';
+    }).join('');
+  }
+
+  /* ── 리스트 ── */
+  function renderList() {
+    var days = visibleDays();
+    rows = {};
+    var html = '';
+    days.forEach(function (d) {
+      html += '<div class="daygroup">' +
+        '<div class="daygroup-head" style="--c:' + d.color + '">' +
+          '<span class="dg-day" style="background:' + d.color + '">' + esc(d.day) + '</span>' +
+          (d.date ? '<span class="dg-date">' + esc(d.date) + '</span>' : '') +
+          '<span class="dg-title">' + esc(d.title) + '</span>' +
+          '<span class="dg-count">' + d.items.length + '곳</span>' +
+        '</div><ol class="items">';
+
+      d.items.forEach(function (it, i) {
+        var key = d.id + '-' + i;
+        var prev = i > 0 ? d.items[i - 1] : null;
+        var cat = CAT[it.cat] || CAT.sight;
+        html += '<li data-key="' + key + '">' +
+          '<span class="num" style="--c:' + d.color + '" data-key="' + key + '">' + (i + 1) + '</span>' +
+          '<div class="body">' +
+            '<span class="name" data-key="' + key + '">' + esc(it.name) + '</span>' +
+            '<span class="cat">' + cat.emoji + ' ' + cat.label + '</span>' +
+          '</div>' +
+          '<span class="acts">' +
+            '<a href="' + placeUrl(it) + '" target="_blank" rel="noopener">구글 지도</a>' +
+            (prev ? '<a class="dir" href="' + dirUrl(prev, it) + '" target="_blank" rel="noopener">길찾기</a>' : '') +
+          '</span>' +
+        '</li>';
+      });
+      html += '</ol></div>';
+    });
+    elList.innerHTML = html;
+
+    map && Object.keys(markers).forEach(function (k) { markers[k].setIcon(pinIcon(+k.split('-').pop() + 1, course.days.filter(function (d) { return d.id === k.split('-')[0]; })[0].color, activeKey === k)); });
+
+    // events
+    Array.prototype.forEach.call(elList.querySelectorAll('[data-key]'), function (n) {
+      n.addEventListener('click', function (ev) {
+        if (ev.target.tagName === 'A') return;
+        focusItem(n.dataset.key);
+      });
+    });
+    Array.prototype.forEach.call(elList.querySelectorAll('li[data-key]'), function (li) {
+      li.addEventListener('click', function (ev) {
+        if (ev.target.tagName === 'A' || ev.target.classList.contains('num') ||
+            ev.target.classList.contains('name')) return;
+        focusItem(li.dataset.key);
+      });
+    });
+  }
+
+  function setActive(key, scroll) {
+    if (activeKey && rows[activeKey]) rows[activeKey].classList.remove('active');
+    if (activeKey && markers[activeKey]) {
+      var d0 = course.days.filter(function (d) { return d.id === activeKey.split('-')[0]; })[0];
+      if (d0) markers[activeKey].setIcon(pinIcon(+activeKey.split('-').pop() + 1, d0.color, false));
+    }
+    activeKey = key;
+    if (!key) return;
+    defaultScroll(key, scroll);
+  }
+
+  function defaultScroll(key) {
+    var li = elList.querySelector('li[data-key="' + key + '"]');
+    if (li) {
+      li.classList.add('active');
+      if (window.innerWidth < 900) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      else li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    var m = markers[key];
+    if (m) {
+      var idx = +key.split('-').pop();
+      var d = course.days.filter(function (x) { return x.id === key.split('-')[0]; })[0];
+      m.setIcon(pinIcon(idx + 1, d.color, true));
+    }
+  }
+
+  function focusItem(key) {
+    setActive(key, true);
+    var m = markers[key];
+    if (!m) return;
+    var ll = m.getLatLng();
+    map.flyTo(ll, Math.max(map.getZoom(), 13), { duration: .55 });
+    var narrow = window.innerWidth < 900;
+    if (narrow) window.scrollTo({ top: mapEl.getBoundingClientRect().top + window.pageYOffset - 70, behavior: 'smooth' });
+    setTimeout(function () { m.openPopup(); }, 420);
+  }
+
+  /* ── 해시 공유 ── */
+  function writeHash() {
+    var h = '#' + course.id + (dayFilter === 'all' ? '' : '/' + dayFilter);
+    if (history.replaceState) history.replaceState(null, '', h);
+    else location.hash = h;
+  }
+  function readHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) return null;
+    var p = h.split('/');
+    return { id: p[0], day: p[1] || 'all' };
+  }
+
+  /* ── 시작 ── */
+  function start() {
+    if (!DATA.length) {
+      elTitle.textContent = '코스 데이터를 불러오지 못했습니다.';
+      return;
+    }
+    initMap();
+    renderCourseTabs();
+    var fromHash = readHash();
+    var first = fromHash && DATA.some(function (c) { return c.id === fromHash.id; }) ? fromHash : { id: DATA[0].id, day: 'all' };
+    var validDay = first.day;
+    var matched = DATA.filter(function (c) { return c.id === first.id; })[0];
+    if (validDay !== 'all' && !matched.days.some(function (d) { return d.id === validDay; })) validDay = 'all';
+    selectCourse(first.id, validDay, false);
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', function (e) {
+        isDark = e.matches;
+        location.reload();
+      });
+    }
+    window.addEventListener('resize', function () {
+      if (map) map.invalidateSize();
+    });
+    setTimeout(function () { map.invalidateSize(); }, 120);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>

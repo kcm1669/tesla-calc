@@ -151,6 +151,7 @@
   }
   @media (min-width: 900px) { #map { height: 560px; max-height: 72vh; } }
   .leaflet-container { font-family: inherit; background: var(--card-sub); }
+  .dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.88) contrast(.92); }
   .leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.4; }
   .leaflet-popup-content b { display: block; margin-bottom: 4px; font-size: 13.5px; }
   .leaflet-popup-content .pop-badge { font-size: 11.5px; color: var(--muted); }
@@ -366,14 +367,12 @@
       worldCopyJump: true,
       attributionControl: true
     });
-    var tiles = isDark
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    var tiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     L.tileLayer(tiles, {
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(map);
+    if (isDark) mapEl.classList.add('dark-tiles');
     map.setView([36.5, 127.5], 4);
     map.on('click', function () { setActive(null); });
   }

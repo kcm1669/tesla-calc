@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unit Converter (MPa · kN/m² · psi · Area · Length · Weight · Temperature) | SlowWriter Toolbox</title>
+<meta name="description" content="Free online unit converter for area (m², ft², acre, pyeong), pressure &amp; stress (Pa, kPa, MPa, kN/m², kgf/cm², tf/m², bar, psi, atm), length, weight, volume, temperature, speed and data (B–TB). Enter one value and every unit updates instantly. 1 MPa = 1,000 kN/m² = 145.038 psi.">
+<link rel="canonical" href="https://kcm1669.github.io/tesla-calc/unit/en/">
+<link rel="alternate" hreflang="ko" href="https://kcm1669.github.io/tesla-calc/unit/">
+<link rel="alternate" hreflang="en" href="https://kcm1669.github.io/tesla-calc/unit/en/">
+<link rel="alternate" hreflang="x-default" href="https://kcm1669.github.io/tesla-calc/unit/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="SlowWriter Toolbox">
+<meta property="og:title" content="Unit Converter (MPa · kN/m² · psi · Area · Length · Weight · Temperature)">
+<meta property="og:description" content="1 MPa = 1,000 kN/m² = 145.038 psi. Enter one value and convert area, pressure &amp; stress, length, weight, volume, temperature, speed and data units at once. Free in your browser.">
+<meta property="og:url" content="https://kcm1669.github.io/tesla-calc/unit/en/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Unit Converter (MPa · kN/m² · psi · Area · Length · Weight · Temperature)">
+<meta name="twitter:description" content="Convert MPa, kN/m², psi, kgf/cm², ft², m², lb, kg, °C, °F, km/h, GB and more in one screen.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --card-sub: #f0f2f5;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #e11d48;
+    --accent-soft: #ffe4e6;
+    --accent-text: #be123c;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --card: #151c28;
+      --card-sub: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a364a;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-text: #fda4af;
+      --teal: #5eead4;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .backlink {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 2px;
+  }
+  .backlink:hover { color: var(--accent-text); }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+  .lang-switch a, .lang-switch span {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .lang-switch a:hover { border-color: var(--accent); color: var(--accent-text); }
+  .lang-switch .on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 800;
+  }
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Category tabs */
+  .cat-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    margin-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--accent-text); }
+  .cat-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 800;
+  }
+  .cat-tab .ico { font-size: 14px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 740px) {
+    .grid { grid-template-columns: 0.92fr 1.08fr; align-items: start; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label.field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  label.field-label span.hint {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: right;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--accent); }
+
+  .value-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .value-row input#baseValue {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 800;
+    text-align: right;
+    padding: 12px 12px;
+    letter-spacing: -0.01em;
+  }
+  .swap-btn {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s ease;
+  }
+  .swap-btn:hover { color: var(--accent-text); border-color: var(--accent); }
+
+  .preset-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .preset-tab {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .preset-tab:hover { border-color: var(--accent); color: var(--accent-text); }
+  .preset-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  /* Result hero */
+  .result-hero {
+    background: var(--teal-soft);
+    border: 1px solid var(--teal);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .hero-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .hero-label .copy-hero {
+    border: 1px solid var(--teal);
+    background: transparent;
+    color: var(--teal);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hero-price {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 2px 0 2px;
+    color: var(--text);
+    line-height: 1.2;
+    word-break: break-all;
+  }
+  .hero-price small { font-size: 16px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .hero-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .hero-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .hero-stat .k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-stat .v {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Result rows */
+  .res-list { display: flex; flex-direction: column; }
+  .res-row {
+    display: grid;
+    grid-template-columns: minmax(76px, 110px) 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .res-row:last-child { border-bottom: 0; }
+  .res-row.active {
+    background: var(--accent-soft);
+    border-radius: 10px;
+    border-bottom-color: transparent;
+    padding: 7px 8px;
+    margin: 0 -8px;
+  }
+  .res-u { min-width: 0; }
+  .res-u b {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res-row.active .res-u b { color: var(--accent-text); }
+  .res-u span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res-v {
+    width: 100%;
+    min-width: 0;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 8px;
+    outline: none;
+  }
+  .res-v:hover { background: var(--card-sub); }
+  .res-v:focus { border-color: var(--accent); background: var(--card-sub); }
+  .copy {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .copy:hover { color: var(--accent-text); border-color: var(--accent); }
+  .copy.copied { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
+  .res-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--card-sub);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .res-note b { color: var(--text); }
+
+  .note-box {
+    margin-top: 4px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  /* Reference section */
+  .ref {
+    margin-top: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .ref h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ref h3 {
+    margin: 16px 0 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .ref p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .ref p b { color: var(--text); }
+  .ref code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--card-sub);
+    padding: 1px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .ref-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .ref-table th, .ref-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ref-table th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ref-table td { font-family: var(--mono); color: var(--text); }
+  .ref-table td:first-child, .ref-table th:first-child {
+    font-family: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ref-table tbody tr:last-child td { border-bottom: 0; }
+
+  .blog-foot {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .blog-foot .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .blog-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .blog-foot a.ghost {
+    background: var(--card-sub);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .blog-foot a:hover { opacity: 0.88; }
+
+  .guide {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .guide h2 {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 6px;
+  }
+  .guide p { margin: 0 0 8px; }
+  .guide b { color: var(--text); }
+
+  @media (max-width: 400px) {
+    h1 { font-size: 20px; }
+    .hero-price { font-size: 26px; }
+    .hero-stat .v { font-size: 12px; }
+    .res-row { grid-template-columns: minmax(68px, 92px) 1fr auto; gap: 6px; }
+    .res-v { font-size: 13px; }
+    .ref { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-top">
+      <a class="backlink" href="../../">← SlowWriter Toolbox</a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="../" hreflang="ko" lang="ko">한국어</a>
+        <span class="on" lang="en" aria-current="page">English</span>
+      </nav>
+    </div>
+    <div class="badge-row">
+      <span class="badge">📏 UNIT</span>
+      <span class="badge badge-teal">Instant conversion</span>
+      <span class="badge badge-teal">8 fields · 49 units</span>
+    </div>
+    <h1>Unit Converter</h1>
+    <p class="sub">Area, pressure &amp; stress, length, weight, volume, temperature, speed and data — enter one value and convert every unit at once.</p>
+  </div>
+
+  <!-- Category tabs -->
+  <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Conversion category"></div>
+
+  <!-- Result hero -->
+  <div class="result-hero">
+    <div class="hero-label">
+      <span>Result</span>
+      <button type="button" class="copy-hero" id="copyHero">Copy result</button>
+    </div>
+    <div class="hero-price" id="heroMain">—</div>
+    <div class="hero-sub" id="heroSub"></div>
+    <div class="hero-stats" id="heroStats"></div>
+  </div>
+
+  <div class="grid">
+    <!-- Input -->
+    <div class="card">
+      <p class="section-title">1. Enter a value</p>
+
+      <div class="field">
+        <label class="field-label" for="baseValue">Value <span class="hint" id="inputHint">Numbers only · decimals allowed</span></label>
+        <div class="value-row">
+          <input type="text" id="baseValue" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Value to convert">
+          <button type="button" class="swap-btn" id="swapBtn" title="Switch to the paired unit" aria-label="Switch to the paired unit">⇄</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="baseUnit">Base unit <span class="hint" id="unitHint"></span></label>
+        <select id="baseUnit"></select>
+      </div>
+
+      <div class="field" id="presetField">
+        <label class="field-label">Quick presets <span class="hint" id="presetHint">Common values</span></label>
+        <div class="preset-tabs" id="presetTabs"></div>
+      </div>
+
+      <div class="note-box" id="unitNote"></div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <p class="section-title">2. All conversions <span id="resCount" style="font-weight:600;text-transform:none;letter-spacing:0;"></span></p>
+      <div class="res-list" id="resList"></div>
+      <div class="res-note">
+        <b>Two-way conversion</b> — Click any number on the right and edit it to recalculate from that unit. Press <b>Copy</b> to put the number on your clipboard.
+      </div>
+    </div>
+  </div>
+
+  <section class="ref" aria-labelledby="refTitle">
+    <h2 id="refTitle">Pressure &amp; stress reference and conversion examples</h2>
+    <p>Quick checks for figures that come up most often in civil, structural and construction work. Enter any value above to see every unit at once.</p>
+
+    <h3>Pressure &amp; stress — key equivalents</h3>
+    <div class="ref-table-wrap">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Unit</th><th>Equivalent values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 MPa</td><td>= 1,000 kPa = 1,000 kN/m² = 1 N/mm² = 10 bar ≈ 145.038 psi = 10.197 kgf/cm² = 101.97 tf/m²</td></tr>
+          <tr><td>1 kN/m²</td><td>= 1 kPa = 0.001 MPa = 0.102 tf/m² = 0.0102 kgf/cm² ≈ 0.1450 psi</td></tr>
+          <tr><td>1 kgf/cm²</td><td>= 98.0665 kPa = 0.09807 MPa ≈ 14.223 psi = 0.9807 bar = 10 tf/m²</td></tr>
+          <tr><td>1 tf/m²</td><td>= 9.80665 kPa = 0.009807 MPa ≈ 0.0981 bar ≈ 1.422 psi</td></tr>
+          <tr><td>1 psi</td><td>= 6.894757 kPa = 0.006895 MPa = 0.06895 bar ≈ 0.0703 kgf/cm²</td></tr>
+          <tr><td>1 bar</td><td>= 100 kPa = 0.1 MPa ≈ 14.504 psi = 0.9869 atm = 1.0197 kgf/cm²</td></tr>
+          <tr><td>1 atm</td><td>= 101.325 kPa = 0.101325 MPa = 1.01325 bar ≈ 14.696 psi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Worked examples — concrete strength &amp; allowable bearing pressure</h3>
+    <div class="ref-table-wrap">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Field value</th><th>MPa</th><th>kN/m²</th><th>kgf/cm²</th><th>tf/m²</th><th>psi</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>C24 concrete (24 MPa)</td><td>24</td><td>24,000</td><td>244.7</td><td>2,447</td><td>3,481</td></tr>
+          <tr><td>C30 concrete (30 MPa)</td><td>30</td><td>30,000</td><td>305.9</td><td>3,059</td><td>4,351</td></tr>
+          <tr><td>C40 concrete (40 MPa)</td><td>40</td><td>40,000</td><td>407.9</td><td>4,079</td><td>5,802</td></tr>
+          <tr><td>200 kN/m² bearing</td><td>0.2</td><td>200</td><td>2.039</td><td>20.39</td><td>29.01</td></tr>
+          <tr><td>300 kN/m² bearing</td><td>0.3</td><td>300</td><td>3.059</td><td>30.59</td><td>43.51</td></tr>
+          <tr><td>50 tf/m² bearing</td><td>0.4903</td><td>490.3</td><td>5.0</td><td>50</td><td>71.12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Example: a C24 mix (24 MPa = 24 N/mm²) equals 24,000 kN/m², about 245 kgf/cm² or 3,481 psi. An allowable bearing capacity of 200 kN/m² (200 kPa) is 0.2 MPa, 20.39 tf/m², 2.04 kgf/cm² or 29.0 psi.</p>
+
+    <h3>Other common conversions</h3>
+    <p><code>1 inch = 2.54 cm</code> · <code>1 ft = 30.48 cm</code> · <code>1 mile = 1.609344 km</code> · <code>1 lb = 0.45359237 kg</code> · <code>1 oz = 28.3495 g</code> · <code>1 US gallon = 3.785412 L</code> · <code>1 m³ = 1,000 L</code> · <code>1 ft² = 0.092903 m²</code> · <code>1 acre = 4,046.86 m²</code> · <code>1 ha = 10,000 m²</code> · <code>1 pyeong = 3.305785 m²</code> · <code>°F = °C × 1.8 + 32</code> · <code>K = °C + 273.15</code> · <code>1 m/s = 3.6 km/h</code> · <code>1 mph = 1.609344 km/h</code> · <code>1 knot = 1.852 km/h</code> · <code>1 KB = 1,024 B</code></p>
+  </section>
+
+  <div class="guide">
+    <h2>How to use</h2>
+    <p><b>1 MPa in kN/m² and psi?</b> Open the <b>Pressure &amp; Stress</b> tab and choose <b>1 MPa</b> — kPa, kN/m², kgf/cm², tf/m², bar, psi and atm update instantly. That makes it easy to compare concrete strength (e.g. 24 MPa or 30 MPa), allowable bearing pressure (kN/m², tf/m²) and pipe or tire pressure (bar, psi) when drawings mix units.</p>
+    <p><b>84 m² in square feet?</b> Choose <b>Area</b> and tap a preset such as <b>84 m²</b>, <b>1,000 ft²</b> or <b>1 acre</b> to see m², ft², pyeong, hectare and acre together.</p>
+    <p><b>Temperature</b> shows °C, °F and K side by side, <b>Speed</b> converts km/h, m/s, mph and knots, and <b>Data</b> converts B through TB (1 KB = 1,024 B). You can also edit any result number directly to recalculate every unit from it.</p>
+  </div>
+
+  <footer class="blog-foot">
+    <span>📏 SlowWriter Toolbox · Unit Converter</span>
+    <div class="links">
+      <a href="https://run7.tistory.com" target="_blank" rel="noopener">SlowWriter Blog →</a>
+      <a class="ghost" href="../../">All tools</a>
+    </div>
+  </footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Unit Converter (MPa, kN/m², psi, Area, Length, Weight, Temperature)",
+  "url": "https://kcm1669.github.io/tesla-calc/unit/en/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": "en",
+  "description": "Free web calculator converting area (m², ft², acre, pyeong), pressure & stress (Pa, kPa, MPa, kN/m², kgf/cm², tf/m², bar, psi, atm), length, weight, volume, temperature, speed and data units at once.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "SlowWriter" }
+}
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  var PYEONG = 3.305785;          // 1 pyeong = 3.305785 m² (400/121 m²)
+  var GAL_US = 3.785411784;       // US gallon in liters
+  var FLOZ_US = 0.0295735295625;  // US fluid ounce in liters
+
+  var CATS = [
+    {
+      key: 'area', label: 'Area', ico: '📐',
+      pair: ['m2', 'pyeong'],
+      stats: ['m2', 'pyeong', 'ft2'],
+      defUnit: 'm2', defVal: 84,
+      unitHint: 'm², ft², pyeong, hectare and acre',
+      note: '<b>1 pyeong = 3.305785 m²</b> (400/121 m²) · <b>1 m² = 0.3025 pyeong</b> · 1 ha = 10,000 m² · 1 acre = 4,046.86 m² · 1 ft² = 0.092903 m²',
+      presets: [
+        { label: '500 ft²', u: 'ft2', v: 500 }, { label: '1,000 ft²', u: 'ft2', v: 1000 },
+        { label: '1 acre', u: 'acre', v: 1 }, { label: '59 m²', u: 'm2', v: 59 },
+        { label: '84 m²', u: 'm2', v: 84 }, { label: '33 pyeong', u: 'pyeong', v: 33 }
+      ],
+      units: [
+        { k: 'm2',     name: 'm²',     sub: 'square meter', f: 1 },
+        { k: 'pyeong', name: 'pyeong', sub: 'Korean unit · 3.305785 m²', f: PYEONG },
+        { k: 'cm2',    name: 'cm²',    sub: 'square centimeter', f: 0.0001 },
+        { k: 'km2',    name: 'km²',    sub: 'square kilometer', f: 1000000 },
+        { k: 'ha',     name: 'ha',     sub: 'hectare', f: 10000 },
+        { k: 'acre',   name: 'acre',   sub: '4,046.86 m²', f: 4046.8564224 },
+        { k: 'ft2',    name: 'ft²',    sub: 'square foot', f: 0.09290304 }
+      ]
+    },
+    {
+      key: 'length', label: 'Length', ico: '📏',
+      pair: ['m', 'ft'],
+      stats: ['m', 'cm', 'ft'],
+      defUnit: 'cm', defVal: 100,
+      unitHint: 'Inches and feet are handy for overseas sizes',
+      note: '<b>1 inch = 2.54 cm</b> · <b>1 ft = 30.48 cm</b> · 1 yd = 0.9144 m · <b>1 mile = 1.609344 km</b> · 1 km = 1,000 m',
+      presets: [
+        { label: '10 cm', u: 'cm', v: 10 }, { label: '1 m', u: 'm', v: 1 },
+        { label: '100 m', u: 'm', v: 100 }, { label: '1 km', u: 'km', v: 1 },
+        { label: '5 km', u: 'km', v: 5 }, { label: '1 mile', u: 'mile', v: 1 }
+      ],
+      units: [
+        { k: 'mm',    name: 'mm',    sub: 'millimeter', f: 0.001 },
+        { k: 'cm',    name: 'cm',    sub: 'centimeter', f: 0.01 },
+        { k: 'm',     name: 'm',     sub: 'meter', f: 1 },
+        { k: 'km',    name: 'km',    sub: 'kilometer', f: 1000 },
+        { k: 'inch',  name: 'inch',  sub: '2.54 cm', f: 0.0254 },
+        { k: 'ft',    name: 'ft',    sub: '30.48 cm', f: 0.3048 },
+        { k: 'yd',    name: 'yd',    sub: '0.9144 m', f: 0.9144 },
+        { k: 'mile',  name: 'mile',  sub: '1.609344 km', f: 1609.344 }
+      ]
+    },
+    {
+      key: 'weight', label: 'Weight', ico: '⚖️',
+      pair: ['kg', 'lb'],
+      stats: ['kg', 'g', 'lb'],
+      defUnit: 'kg', defVal: 70,
+      unitHint: 'Pounds and ounces come up in shipping and recipes',
+      note: '<b>1 lb = 0.453592 kg</b> · <b>1 oz = 28.3495 g</b> · 1 geun = 600 g · 1 t = 1,000 kg',
+      presets: [
+        { label: '1 kg', u: 'kg', v: 1 }, { label: '5 kg', u: 'kg', v: 5 },
+        { label: '10 kg', u: 'kg', v: 10 }, { label: '1 lb', u: 'lb', v: 1 },
+        { label: '1 geun', u: 'geun', v: 1 }, { label: '1 t', u: 't', v: 1 }
+      ],
+      units: [
+        { k: 'mg',   name: 'mg',   sub: 'milligram', f: 0.000001 },
+        { k: 'g',    name: 'g',    sub: 'gram', f: 0.001 },
+        { k: 'kg',   name: 'kg',   sub: 'kilogram', f: 1 },
+        { k: 't',    name: 't',    sub: 'metric ton', f: 1000 },
+        { k: 'oz',   name: 'oz',   sub: 'ounce', f: 0.028349523125 },
+        { k: 'lb',   name: 'lb',   sub: 'pound', f: 0.45359237 },
+        { k: 'geun', name: 'geun', sub: 'Korean unit · 600 g', f: 0.6 }
+      ]
+    },
+    {
+      key: 'volume', label: 'Volume', ico: '🧪',
+      pair: ['L', 'gal'],
+      stats: ['L', 'mL', 'gal'],
+      defUnit: 'L', defVal: 1,
+      unitHint: 'Covers cooking measures and fuel units',
+      note: '<b>1 L = 1,000 mL</b> · <b>1 US gallon = 3.785412 L</b> · 1 US fl oz = 29.5735 mL · 1 cup = 200 mL · 1 m³ = 1,000 L',
+      presets: [
+        { label: '1 cup', u: 'cup', v: 1 }, { label: '500 mL', u: 'mL', v: 500 },
+        { label: '1 L', u: 'L', v: 1 }, { label: '1 gal', u: 'gal', v: 1 },
+        { label: '1 m³', u: 'm3', v: 1 }, { label: '100 mL', u: 'mL', v: 100 }
+      ],
+      units: [
+        { k: 'mL',   name: 'mL',   sub: 'milliliter', f: 0.001 },
+        { k: 'L',    name: 'L',    sub: 'liter', f: 1 },
+        { k: 'm3',   name: 'm³',   sub: 'cubic meter', f: 1000 },
+        { k: 'gal',  name: 'gal',  sub: 'US gallon', f: GAL_US },
+        { k: 'floz', name: 'fl oz', sub: 'US fluid ounce', f: FLOZ_US },
+        { k: 'cup',  name: 'cup',  sub: '200 mL', f: 0.2 }
+      ]
+    },
+    {
+      key: 'pressure', label: 'Pressure & Stress', ico: '🏗️',
+      pair: ['mpa', 'kpa'],
+      stats: ['mpa', 'kpa', 'knm2'],
+      defUnit: 'mpa', defVal: 1,
+      unitHint: 'Civil & structural work uses MPa, kN/m², psi and kgf/cm²',
+      note: '<b>1 kPa = 1 kN/m²</b> · <b>1 MPa = 1 N/mm² = 1,000 kPa = 1,000 kN/m²</b> · 1 kgf/cm² = 98.0665 kPa · 1 tf/m² = 9.80665 kPa · 1 bar = 100 kPa · 1 atm = 101.325 kPa · 1 psi = 6.894757 kPa',
+      presets: [
+        { label: '1 kPa', u: 'kpa', v: 1 }, { label: '100 kPa', u: 'kpa', v: 100 },
+        { label: '1 MPa', u: 'mpa', v: 1 }, { label: '10 MPa', u: 'mpa', v: 10 },
+        { label: '1 bar', u: 'bar', v: 1 }, { label: '1 kgf/cm²', u: 'kgfcm2', v: 1 }
+      ],
+      units: [
+        { k: 'pa',     name: 'Pa',      sub: 'pascal (N/m²)', f: 0.001 },
+        { k: 'kpa',    name: 'kPa',     sub: 'kilopascal', f: 1 },
+        { k: 'mpa',    name: 'MPa',     sub: 'megapascal', f: 1000 },
+        { k: 'knm2',   name: 'kN/m²',   sub: '= kPa', f: 1 },
+        { k: 'kgfcm2', name: 'kgf/cm²', sub: 'kilogram-force/cm²', f: 98.0665 },
+        { k: 'tfm2',   name: 'tf/m²',   sub: 'metric ton-force/m²', f: 9.80665 },
+        { k: 'bar',    name: 'bar',     sub: '100 kPa', f: 100 },
+        { k: 'psi',    name: 'psi',     sub: 'lbf/in²', f: 6.894757293168361 },
+        { k: 'atm',    name: 'atm',     sub: 'standard atmosphere', f: 101.325 }
+      ]
+    },
+    {
+      key: 'temp', label: 'Temperature', ico: '🌡️',
+      pair: ['c', 'f'],
+      stats: ['c', 'f', 'k'],
+      defUnit: 'c', defVal: 22,
+      unitHint: 'Celsius ↔ Fahrenheit is the most common need',
+      note: '<b>°F = °C × 1.8 + 32</b> · <b>K = °C + 273.15</b> · Water freezes at 0 °C = 32 °F = 273.15 K',
+      presets: [
+        { label: '0 °C', u: 'c', v: 0 }, { label: '10 °C', u: 'c', v: 10 },
+        { label: '22 °C', u: 'c', v: 22 }, { label: '30 °C', u: 'c', v: 30 },
+        { label: '37 °C', u: 'c', v: 37 }, { label: '100 °C', u: 'c', v: 100 }
+      ],
+      units: [
+        { k: 'c', name: '°C', sub: 'Celsius', to: function(v) { return v; }, from: function(b) { return b; } },
+        { k: 'f', name: '°F', sub: 'Fahrenheit', to: function(v) { return (v - 32) / 1.8; }, from: function(b) { return b * 1.8 + 32; } },
+        { k: 'k', name: 'K',  sub: 'Kelvin', to: function(v) { return v - 273.15; }, from: function(b) { return b + 273.15; } }
+      ]
+    },
+    {
+      key: 'speed', label: 'Speed', ico: '🏎️',
+      pair: ['kmh', 'mph'],
+      stats: ['kmh', 'ms', 'mph'],
+      defUnit: 'kmh', defVal: 100,
+      unitHint: 'Cars, running pace and marine speeds together',
+      note: '<b>1 m/s = 3.6 km/h</b> · <b>1 mph = 1.609344 km/h</b> · 1 knot = 1.852 km/h',
+      presets: [
+        { label: '5 km/h', u: 'kmh', v: 5 }, { label: '60 km/h', u: 'kmh', v: 60 },
+        { label: '100 km/h', u: 'kmh', v: 100 }, { label: '1 m/s', u: 'ms', v: 1 },
+        { label: '10 m/s', u: 'ms', v: 10 }, { label: '60 mph', u: 'mph', v: 60 }
+      ],
+      units: [
+        { k: 'kmh',  name: 'km/h', sub: 'kilometers per hour', f: 1 / 3.6 },
+        { k: 'ms',   name: 'm/s',  sub: 'meters per second', f: 1 },
+        { k: 'mph',  name: 'mph',  sub: 'miles per hour', f: 0.44704 },
+        { k: 'knot', name: 'knot', sub: 'nautical mile per hour', f: 1852 / 3600 }
+      ]
+    },
+    {
+      key: 'data', label: 'Data', ico: '💾',
+      pair: ['MB', 'GB'],
+      stats: ['MB', 'GB', 'TB'],
+      defUnit: 'MB', defVal: 500,
+      unitHint: 'Binary units: 1 KB = 1,024 B',
+      note: '<b>1 KB = 1,024 B</b> · 1 MB = 1,024 KB · 1 GB = 1,024 MB · 1 TB = 1,024 GB (drive and telecom labels sometimes use 1,000-based units)',
+      presets: [
+        { label: '1 MB', u: 'MB', v: 1 }, { label: '100 MB', u: 'MB', v: 100 },
+        { label: '500 MB', u: 'MB', v: 500 }, { label: '1 GB', u: 'GB', v: 1 },
+        { label: '8 GB', u: 'GB', v: 8 }, { label: '1 TB', u: 'TB', v: 1 }
+      ],
+      units: [
+        { k: 'B',  name: 'B',  sub: 'byte', f: 1 },
+        { k: 'KB', name: 'KB', sub: 'kilobyte', f: 1024 },
+        { k: 'MB', name: 'MB', sub: 'megabyte', f: 1048576 },
+        { k: 'GB', name: 'GB', sub: 'gigabyte', f: 1073741824 },
+        { k: 'TB', name: 'TB', sub: 'terabyte', f: 1099511627776 }
+      ]
+    }
+  ];
+
+  var catByKey = {};
+  for (var ci = 0; ci < CATS.length; ci++) catByKey[CATS[ci].key] = CATS[ci];
+
+  var $ = function(id) { return document.getElementById(id); };
+  var state = { cat: 'area', unit: 'm2', val: 84 };
+
+  function curCat() { return catByKey[state.cat]; }
+  function unitByKey(cat, k) {
+    for (var i = 0; i < cat.units.length; i++) if (cat.units[i].k === k) return cat.units[i];
+    return null;
+  }
+  function toBase(u, v) { return u.to ? u.to(v) : v * u.f; }
+  function fromBase(u, b) { return u.from ? u.from(b) : b / u.f; }
+
+  function parseNum(txt) {
+    if (txt == null) return NaN;
+    var t = String(txt).replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
+    if (t === '' || t === '-' || t === '.') return NaN;
+    var n = parseFloat(t);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function fmt(n) {
+    if (n == null || !isFinite(n)) return '—';
+    if (n === 0) return '0';
+    var a = Math.abs(n);
+    if (a >= 1e15 || a < 1e-9) {
+      var e = n.toExponential(4);
+      return e.replace(/\.?0+e/, 'e');
+    }
+    var s;
+    if (a >= 1e9) {
+      s = n.toFixed(2);
+    } else if (a >= 1e6) {
+      s = n.toFixed(3);
+    } else {
+      var intDigits = Math.floor(Math.log10(a)) + 1;
+      var dec = Math.max(0, 6 - intDigits);
+      s = n.toFixed(Math.min(dec, 8));
+    }
+    if (s.indexOf('.') > -1) s = s.replace(/\.?0+$/, '');
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+
+  // ---------- Tabs ----------
+  var tabsEl = $('catTabs');
+  for (var i = 0; i < CATS.length; i++) {
+    (function(cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-tab' + (cat.key === state.cat ? ' active' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-cat', cat.key);
+      b.setAttribute('aria-selected', cat.key === state.cat ? 'true' : 'false');
+      b.innerHTML = '<span class="ico">' + cat.ico + '</span>' + cat.label;
+      b.addEventListener('click', function() { setCat(cat.key); });
+      tabsEl.appendChild(b);
+    })(CATS[i]);
+  }
+
+  function setCat(key, keepValue) {
+    state.cat = key;
+    var cat = curCat();
+    state.unit = cat.defUnit;
+    if (!keepValue) state.val = cat.defVal;
+
+    var tabs = tabsEl.querySelectorAll('.cat-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-cat') === key;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (tabsEl.scrollTo) {
+      var act = tabsEl.querySelector('.cat-tab.active');
+      if (act && act.offsetLeft > tabsEl.scrollLeft + tabsEl.clientWidth - 60) {
+        tabsEl.scrollTo({ left: act.offsetLeft - 8, behavior: 'smooth' });
+      }
+    }
+
+    buildUnitSelect();
+    buildPresets();
+    buildRows();
+    $('unitHint').textContent = cat.unitHint;
+    $('unitNote').innerHTML = cat.note;
+    $('baseValue').value = fmt(state.val);
+    render();
+  }
+
+  function buildUnitSelect() {
+    var cat = curCat();
+    var sel = $('baseUnit');
+    sel.innerHTML = '';
+    for (var i = 0; i < cat.units.length; i++) {
+      var u = cat.units[i];
+      var o = document.createElement('option');
+      o.value = u.k;
+      o.textContent = u.name + '  (' + u.sub + ')';
+      if (u.k === state.unit) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+
+  function buildPresets() {
+    var cat = curCat();
+    var box = $('presetTabs');
+    box.innerHTML = '';
+    for (var i = 0; i < cat.presets.length; i++) {
+      (function(p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-tab';
+        b.textContent = p.label;
+        b.addEventListener('click', function() {
+          state.unit = p.u;
+          state.val = p.v;
+          $('baseUnit').value = p.u;
+          $('baseValue').value = fmt(p.v);
+          markPresetActive();
+          render();
+        });
+        box.appendChild(b);
+      })(cat.presets[i]);
+    }
+    markPresetActive();
+  }
+
+  function markPresetActive() {
+    var cat = curCat();
+    var btns = $('presetTabs').querySelectorAll('.preset-tab');
+    for (var i = 0; i < btns.length; i++) {
+      var p = cat.presets[i];
+      btns[i].classList.toggle('active', !!p && p.u === state.unit && Math.abs(p.v - state.val) < 1e-9);
+    }
+  }
+
+  function buildRows() {
+    var cat = curCat();
+    var list = $('resList');
+    list.innerHTML = '';
+    for (var i = 0; i < cat.units.length; i++) {
+      var u = cat.units[i];
+      var row = document.createElement('div');
+      row.className = 'res-row';
+      row.setAttribute('data-unit', u.k);
+
+      var uBox = document.createElement('div');
+      uBox.className = 'res-u';
+      var ub = document.createElement('b');
+      ub.textContent = u.name;
+      var us = document.createElement('span');
+      us.textContent = u.sub;
+      uBox.appendChild(ub);
+      uBox.appendChild(us);
+
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'res-v';
+      inp.inputMode = 'decimal';
+      inp.setAttribute('data-unit', u.k);
+      inp.setAttribute('aria-label', u.name + ' value');
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy';
+      btn.setAttribute('data-unit', u.k);
+      btn.textContent = 'Copy';
+
+      row.appendChild(uBox);
+      row.appendChild(inp);
+      row.appendChild(btn);
+      list.appendChild(row);
+    }
+
+    $('resCount').textContent = '· ' + cat.units.length + ' units';
+  }
+
+  function onRowInput(e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains('res-v')) return;
+    var cat = curCat();
+    var u = unitByKey(cat, el.getAttribute('data-unit'));
+    var n = parseNum(el.value);
+    var focused = el;
+    if (!u || !isFinite(n)) { return; }
+
+    state.unit = u.k;
+    state.val = n;
+    $('baseUnit').value = u.k;
+    var base = $('baseValue');
+    if (document.activeElement !== base) base.value = fmt(n);
+    paint(u.k, focused, true);
+  }
+
+  function onRowBlur(e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains('res-v')) return;
+    render();
+  }
+
+  function onRowClick(e) {
+    var el = e.target;
+    if (!el.classList || !el.classList.contains('copy')) return;
+    var cat = curCat();
+    var u = unitByKey(cat, el.getAttribute('data-unit'));
+    if (!u) return;
+    var b = toBase(u, state.val);
+    var txt = fmt(fromBase(u, b));
+    copyText(txt.replace(/,/g, ''), el);
+  }
+
+  var resList = $('resList');
+  resList.addEventListener('input', onRowInput);
+  resList.addEventListener('focusout', onRowBlur);
+  resList.addEventListener('click', onRowClick);
+
+  function paint(sourceUnit, skipEl, fromRow) {
+    var cat = curCat();
+    var u = unitByKey(cat, state.unit);
+    if (!u || !isFinite(state.val)) {
+      var rows0 = $('resList').querySelectorAll('.res-row');
+      for (var r0 = 0; r0 < rows0.length; r0++) {
+        var i0 = rows0[r0].querySelector('.res-v');
+        if (i0 !== skipEl) i0.value = '';
+        rows0[r0].classList.toggle('active', rows0[r0].getAttribute('data-unit') === state.unit);
+      }
+      $('heroMain').textContent = '—';
+      $('heroSub').textContent = 'Enter a value to convert.';
+      $('heroStats').innerHTML = '';
+      return;
+    }
+
+    var base = toBase(u, state.val);
+    var rows = $('resList').querySelectorAll('.res-row');
+    for (var r = 0; r < rows.length; r++) {
+      var k = rows[r].getAttribute('data-unit');
+      var uu = unitByKey(cat, k);
+      var inp = rows[r].querySelector('.res-v');
+      if (inp !== skipEl) inp.value = fmt(fromBase(uu, base));
+      rows[r].classList.toggle('active', k === state.unit);
+    }
+
+    // Hero: paired unit
+    var p0 = cat.pair[0], p1 = cat.pair[1];
+    var targetKey = (state.unit === p0) ? p1 : p0;
+    var target = unitByKey(cat, targetKey);
+    var tval = fromBase(target, base);
+    $('heroMain').innerHTML = fmt(tval) + '<small>' + target.name + '</small>';
+    $('heroSub').textContent = fmt(state.val) + ' ' + u.name + ' = ' + fmt(tval) + ' ' + target.name +
+      ' · ' + u.sub;
+
+    var html = '';
+    for (var s = 0; s < cat.stats.length; s++) {
+      var sk = cat.stats[s];
+      var su = unitByKey(cat, sk);
+      html += '<div class="hero-stat"><span class="k">' + su.name + '</span><span class="v">' +
+        fmt(fromBase(su, base)) + '</span></div>';
+    }
+    $('heroStats').innerHTML = html;
+
+    // Show the current base unit in the input hint
+    $('inputHint').textContent = 'Current unit: ' + u.name + ' (' + u.sub + ')';
+  }
+
+  function render() {
+    paint(state.unit, null, false);
+    markPresetActive();
+  }
+
+  // ---------- Input events ----------
+  var baseValue = $('baseValue');
+  baseValue.addEventListener('input', function() {
+    var n = parseNum(baseValue.value);
+    if (!isFinite(n)) {
+      state.val = NaN;
+      paint(state.unit, baseValue, false);
+      return;
+    }
+    state.val = n;
+    paint(state.unit, baseValue, false);
+  });
+  baseValue.addEventListener('focusout', function() {
+    if (isFinite(state.val)) baseValue.value = fmt(state.val);
+  });
+  baseValue.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { baseValue.blur(); }
+  });
+
+  $('baseUnit').addEventListener('change', function() {
+    state.unit = this.value;
+    render();
+    var base = $('baseValue');
+    if (document.activeElement !== base) base.value = fmt(state.val);
+  });
+
+  $('swapBtn').addEventListener('click', function() {
+    var cat = curCat();
+    var p0 = cat.pair[0], p1 = cat.pair[1];
+    state.unit = (state.unit === p0) ? p1 : p0;
+    $('baseUnit').value = state.unit;
+    $('baseValue').value = fmt(state.val);
+    render();
+  });
+
+  // ---------- Copy ----------
+  function copyText(text, btn) {
+    var done = function() {
+      if (!btn) return;
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = old;
+        btn.classList.remove('copied');
+      }, 1400);
+    };
+    var fallback = function() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (err) { /* ignore */ }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  $('copyHero').addEventListener('click', function() {
+    var cat = curCat();
+    var u = unitByKey(cat, state.unit);
+    if (!u || !isFinite(state.val)) return;
+    copyText(fmt(state.val).replace(/,/g, '') + ' ' + u.name, this);
+  });
+
+  // ---------- Start ----------
+  setCat('area');
+})();
+</script>
+</body>
+</html>

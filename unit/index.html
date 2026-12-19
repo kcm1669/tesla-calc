@@ -6,6 +6,9 @@
 <title>단위 환산기 (평·㎡·압력·MPa·kPa·kN/m²·길이·무게·온도) | 느린작가의 웹툴</title>
 <meta name="description" content="평·㎡·헥타르·에이커 면적, 압력·응력(Pa·kPa·MPa·kN/m²·kgf/cm²·tf/m²·bar·psi·atm), 길이(mm·cm·m·km·인치·피트·마일), 무게(kg·g·톤·온스·파운드·근), 부피(mL·L·갤런·컵), 온도(℃·℉·K), 속도(km/h·m/s·mph·노트), 데이터(B·KB·MB·GB·TB)까지 — 값을 입력하면 모든 단위로 한 번에 환산하는 무료 계산기. 33평은 몇 ㎡, 1 MPa은 몇 kPa인지 바로 확인하세요.">
 <link rel="canonical" href="https://kcm1669.github.io/tesla-calc/unit/">
+<link rel="alternate" hreflang="ko" href="https://kcm1669.github.io/tesla-calc/unit/">
+<link rel="alternate" hreflang="en" href="https://kcm1669.github.io/tesla-calc/unit/en/">
+<link rel="alternate" hreflang="x-default" href="https://kcm1669.github.io/tesla-calc/unit/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="생활 계산기 툴박스">
@@ -74,6 +77,12 @@
     gap: 6px;
     margin-bottom: 14px;
   }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
   .backlink {
     align-self: flex-start;
     display: inline-flex;
@@ -86,6 +95,22 @@
     padding: 4px 2px;
   }
   .backlink:hover { color: var(--accent-text); }
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .lang-link:hover { border-color: var(--accent); color: var(--accent-text); }
   .badge-row {
     display: flex;
     align-items: center;
@@ -488,7 +513,10 @@
 <body>
 <div class="wrap">
   <div class="header">
-    <a class="backlink" href="../">← 생활 계산기 툴박스</a>
+    <div class="header-top">
+      <a class="backlink" href="../">← 생활 계산기 툴박스</a>
+      <a class="lang-link" href="en/" hreflang="en" lang="en" title="English version">EN</a>
+    </div>
     <div class="badge-row">
       <span class="badge">📏 UNIT</span>
       <span class="badge badge-teal">입력하면 바로 환산</span>

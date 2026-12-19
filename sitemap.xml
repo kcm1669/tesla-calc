@@ -20,9 +20,15 @@
   </url>
   <url>
     <loc>https://kcm1669.github.io/tesla-calc/unit/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kcm1669.github.io/tesla-calc/unit/en/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kcm1669.github.io/tesla-calc/fx/</loc>

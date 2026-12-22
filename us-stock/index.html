@@ -888,8 +888,8 @@
               </div>
             </div>
             <div class="field span2">
-              <label class="field-label" for="pfName">종목명 · 티커 <span class="hint">예: IONQ, TSLA, 씨에스윈드</span></label>
-              <input type="text" id="pfName" autocomplete="off" spellcheck="false" placeholder="IONQ" aria-label="종목명 또는 티커">
+              <label class="field-label" for="pfName">종목명 · 티커 <span class="hint">예: AAPL, QQQ, 삼성전자</span></label>
+              <input type="text" id="pfName" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="종목명 또는 티커">
             </div>
             <div class="field">
               <label class="field-label" for="pfQty" id="pfQtyLabel">보유 수량</label>
@@ -1406,11 +1406,24 @@
   var PF_KEY = 'slowWriterPortfolio.v1';
   var PF_APP = 'stock-portfolio';
   var PF_SAMPLE = [
-    { id: 's1', market: 'US',   name: 'IONQ',        qty: 100,     avg: 25,    price: 29.76, target: 30 },
-    { id: 's2', market: 'US',   name: '실스크(LAES)', qty: 200,     avg: 12,    price: 9.8,   target: 15 },
-    { id: 's3', market: 'KR',   name: '씨에스윈드',    qty: 30,      avg: 45000, price: 52000, target: 25 },
-    { id: 's4', market: 'CASH', name: '현금',          qty: 3000000, avg: 1,     price: 1,     target: 30 }
+    { id: 's1', market: 'US',   name: 'AAPL',     qty: 10,      avg: 210,   price: 230,   target: 30 },
+    { id: 's2', market: 'US',   name: 'QQQ',      qty: 5,       avg: 480,   price: 510,   target: 30 },
+    { id: 's3', market: 'KR',   name: '삼성전자', qty: 30,      avg: 60000, price: 55000, target: 20 },
+    { id: 's4', market: 'CASH', name: '현금',     qty: 2000000, avg: 1,     price: 1,     target: 20 }
   ];
+
+  /* 예전 버전의 '예시 데이터'가 그대로 저장돼 있던 경우에만 새 예시로 바꾸기 위한 지문.
+     (id s1~s4, 시장·수량·평단·현재가·목표 비중이 모두 예전 예시값과 같은 4줄)
+     사용자가 직접 고친 보유 종목은 id·값이 달라 이 지문에 걸리지 않는다. */
+  var PF_LEGACY_SAMPLE_PRINT = 'US:100:25:29.76:30|US:200:12:9.8:15|KR:30:45000:52000:25|CASH:3000000:1:1:30';
+  function pfIsLegacySample(list) {
+    if (!list || list.length !== 4) return false;
+    var print = list.map(function(h, i) {
+      if (h.id !== 's' + (i + 1)) return '';
+      return h.market + ':' + h.qty + ':' + h.avg + ':' + h.price + ':' + h.target;
+    }).join('|');
+    return print === PF_LEGACY_SAMPLE_PRINT;
+  }
 
   function pfNum(x) {
     var n = (typeof x === 'number') ? x : parseNum(x);
@@ -1460,6 +1473,13 @@
     if (raw) {
       var list = pfNormalize(raw);
       if (list) {
+        if (raw.sample === true || pfIsLegacySample(list)) {
+          /* 손대지 않은 예전 예시 데이터만 새 예시로 교체 (직접 고친 보유 종목은 유지) */
+          state.pf.holdings = JSON.parse(JSON.stringify(PF_SAMPLE));
+          state.pf.sample = true;
+          state.pf.savedAt = 0;
+          return;
+        }
         state.pf.holdings = list;
         state.pf.sample = false;
         state.pf.savedAt = raw.savedAt ? (Date.parse(raw.savedAt) || 0) : 0;
@@ -1477,6 +1497,7 @@
         app: PF_APP,
         v: 1,
         savedAt: new Date().toISOString(),
+        sample: !!state.pf.sample,
         state: { holdings: state.pf.holdings }
       }));
       state.pf.savedAt = Date.now();
@@ -1677,7 +1698,7 @@
     var priceField = $('pfPrice').closest ? $('pfPrice').closest('.field') : null;
     if (avgField) avgField.hidden = isCash;
     if (priceField) priceField.hidden = isCash;
-    $('pfName').placeholder = isCash ? '현금' : (m === 'KR' ? '씨에스윈드' : 'IONQ');
+    $('pfName').placeholder = isCash ? '현금' : (m === 'KR' ? '삼성전자' : 'AAPL');
     Array.prototype.forEach.call($('pfMarketSeg').querySelectorAll('.seg-btn'), function(b) {
       var on = b.getAttribute('data-market') === m;
       b.classList.toggle('on', on);

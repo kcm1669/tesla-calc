@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>트립 머니북 — 여행 경비 플래너·가계부 | 느린작가의 웹툴</title>
-<meta name="description" content="여행 전 항공·숙소·렌터카·eSIM 같은 기본 경비와 여행 중 식비·주유비·마트 장보기 지출을 한 권에 기록하면, 대만달러·엔·위안·달러를 실시간 환율로 원화 자동 환산해 총 경비·1인당·1일 평균·카테고리 비중까지 바로 보여 주는 무료 여행 경비 플래너. 여러 여행을 저장·전환하고 CSV 엑셀·JSON으로 백업하며, 홈 화면에 추가해 앱처럼 씁니다.">
+<meta name="description" content="여행 전 항공·숙소·렌터카·eSIM 같은 기본 경비와 여행 중 식비·주유비·마트 장보기 지출을 한 권에 기록하면, 엔·달러·위안·동 등 16개 통화를 실시간 환율로 원화 자동 환산해 총 경비·1인당·1일 평균·카테고리 비중까지 바로 보여 주는 무료 여행 경비 플래너. 오사카 2인 3박 4일 가상 예시 불러오기, 여러 여행 저장·전환, CSV 엑셀·JSON 백업, 홈 화면 추가까지.">
 <link rel="canonical" href="https://kcm1669.github.io/tesla-calc/trip-money/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -110,6 +110,16 @@
   .tripbar-row .sel { flex: 1 1 220px; min-width: 0; }
   .trip-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px 12px; flex-wrap: wrap; }
   .trip-meta b { color: var(--text); font-weight: 700; }
+  .tpl-row { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .tpl-hint { font-size: 11.5px; color: var(--muted); }
+
+  /* template banner */
+  .tpl-banner { border: 1px solid var(--accent); background: var(--accent-soft); }
+  .tpl-banner .badge { background: var(--accent); color: #fff; }
+  .tpl-banner h2 { margin: 6px 0 6px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .tpl-banner p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--text); }
+  .tpl-banner p b { font-weight: 800; }
+  .tpl-banner .btn.primary { color: #fff; }
 
   /* form controls */
   label.cap, .cap {
@@ -344,6 +354,14 @@
     <p class="sub">여행 전 기본 경비 + 여행 중 현장 지출을 한 권에. 현지 통화는 실시간 환율로 원화 자동 환산.</p>
   </header>
 
+  <!-- 가상 예시 템플릿 배너 (?template=osaka 로 들어오면 표시) -->
+  <section class="card tpl-banner" id="tplBanner" hidden aria-label="가상 예시 템플릿">
+    <span class="badge">가상 예시</span>
+    <h2 id="tplBannerTitle">🏯 오사카 2인 3박 4일 (가상 예시)가 준비되어 있어요</h2>
+    <p id="tplBannerDesc">실제 여행과 무관한 가상의 예시 금액입니다. 아래 버튼을 누르면 확인 후 <b>새 여행 탭</b>으로 추가돼요.</p>
+    <button type="button" class="btn primary" id="btnTplBanner">내 머니북에 새 여행으로 추가하기</button>
+  </section>
+
   <!-- 여행 선택 -->
   <section class="card tripbar" aria-label="여행 선택">
     <div class="tripbar-row">
@@ -356,6 +374,10 @@
       <button type="button" class="btn small danger" id="btnDeleteTrip" style="margin-top:15px">삭제</button>
     </div>
     <div class="trip-meta" id="tripMeta"></div>
+    <div class="tpl-row">
+      <button type="button" class="btn small" id="btnTemplateOsaka" data-tpl="osaka">🏯 오사카 2인 3박 4일 (가상 예시) 불러오기</button>
+      <span class="tpl-hint">실제 여행과 무관한 가상 예시예요 · 기존 여행은 유지한 채 새 여행으로 추가돼요</span>
+    </div>
   </section>
 
   <!-- 환율 상태 -->
@@ -542,9 +564,10 @@
     <h2>이렇게 씁니다</h2>
     <p><b>1. 여행을 먼저 만듭니다.</b> <b>+ 새 여행</b>에서 여행 이름·인원 수·기간(일수)·목표 예산을 넣으면 여행마다 따로 기록됩니다. 예시 여행이 하나 들어 있으니 그대로 지우고 내 여행을 만들어도 됩니다.</p>
     <p><b>2. 여행 전 기본 경비</b> — 항공료·숙소·렌트카·공항버스·eSIM·보험·투어처럼 미리 결제한 돈을 넣습니다. 목록에 없는 항목은 <b>항목</b> 칸에 이름을 직접 쓰면 됩니다.</p>
-    <p><b>3. 여행 중 현장 지출</b> — 날짜와 카테고리, 결제한 통화 그대로 금액을 넣습니다. <b>대만달러(TWD)</b>로 350을 넣으면 오늘 환율로 원화가 얼마인지 바로 옆에 보입니다.</p>
+    <p><b>3. 여행 중 현장 지출</b> — 날짜와 카테고리, 결제한 통화 그대로 금액을 넣습니다. <b>엔화(JPY)</b>로 3,500을 넣으면 오늘 환율로 원화가 얼마인지 바로 옆에 보입니다.</p>
     <p><b>4. 환율</b>은 하루 한 번 자동으로 새로 받아 옵니다. 실제 환전한 값이 다르면 <b>환율 직접 수정</b>에서 바꿔 두세요. 그 통화는 수동 값으로 고정됩니다.</p>
     <p><b>5. 홈 화면에 추가</b> — 안드로이드는 브라우저 메뉴의 <b>홈 화면에 추가</b>(또는 설치), 아이폰은 사파리 <b>공유 → 홈 화면에 추가</b>를 누르면 앱처럼 전체 화면으로 열립니다. 인터넷이 끊겨도 마지막에 연 기록을 볼 수 있습니다.</p>
+    <p><b>6. 가상 예시 불러오기</b> — <b>🏯 오사카 2인 3박 4일 (가상 예시) 불러오기</b>를 누르면 실제 여행과 무관한 가상의 예시 경비가 새 여행으로 추가됩니다. 지금 쓰던 여행은 그대로 남고, 추가된 여행의 금액을 고쳐 내 값으로 바꾸면 바로 내 경비표가 됩니다.</p>
   </div>
 
   <footer class="blog-foot">
@@ -564,7 +587,7 @@
       <div class="modal-grid">
         <div class="span-2">
           <label class="cap" for="tfName">여행 이름</label>
-          <input type="text" id="tfName" placeholder="예: 대만·중국 연말 여행" maxlength="40" required>
+          <input type="text" id="tfName" placeholder="예: 오사카 2인 3박 4일" maxlength="40" required>
         </div>
         <div>
           <label class="cap" for="tfPeople">인원 수(명)</label>
@@ -618,7 +641,7 @@
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any (웹 브라우저)",
   "inLanguage": "ko",
-  "description": "여행 전 기본 경비와 여행 중 현장 지출을 기록하고, 대만달러·엔·위안·달러 등 현지 통화를 실시간 환율로 원화 환산해 총 경비·1인당·1일 평균·카테고리 비중을 보여 주는 무료 여행 경비 플래너 겸 가계부.",
+  "description": "여행 전 기본 경비와 여행 중 현장 지출을 기록하고, 엔·달러·위안·동 등 현지 통화를 실시간 환율로 원화 환산해 총 경비·1인당·1일 평균·카테고리 비중을 보여 주는 무료 여행 경비 플래너 겸 가계부.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
   "author": { "@type": "Person", "name": "느린작가" },
   "isAccessibleForFree": true,
@@ -723,35 +746,113 @@
   /* ---------- 상태 ---------- */
 
   function exampleTrip() {
-    var start = '2026-12-25';
-    return {
-      id: 'trip_example',
-      name: '예시 · 대만·중국 연말 여행',
-      people: 3,
-      days: 10,
-      budget: 3500000,
-      start: start,
-      pre: [
-        { id: uid('p'), name: '항공료', amount: 1450000, cur: 'KRW', memo: '3인 왕복 · 타이베이·난징·상하이' },
-        { id: uid('p'), name: '숙소·호텔비', amount: 980000, cur: 'KRW', memo: '4박 기준' },
-        { id: uid('p'), name: '렌트카비', amount: 4800, cur: 'TWD', memo: '타이베이 3일' },
-        { id: uid('p'), name: 'eSIM·유심', amount: 33000, cur: 'KRW', memo: '3인 · 10일' },
-        { id: uid('p'), name: '여행자보험', amount: 45000, cur: 'KRW', memo: '' },
-        { id: uid('p'), name: '입장권·투어', amount: 1200, cur: 'TWD', memo: '' }
-      ],
-      during: [
-        { id: uid('d'), date: addDays(start, 0), day: 1, cat: '식비', name: '공항 도착 첫 끼', amount: 640, cur: 'TWD', memo: '' },
-        { id: uid('d'), date: addDays(start, 0), day: 1, cat: '교통비', name: '공항철도', amount: 380, cur: 'TWD', memo: '3인' },
-        { id: uid('d'), date: addDays(start, 1), day: 2, cat: '카페·간식', name: '딘타이펑', amount: 620, cur: 'TWD', memo: '' },
-        { id: uid('d'), date: addDays(start, 1), day: 2, cat: '주유비', name: '주유', amount: 1150, cur: 'TWD', memo: '렌터카' },
-        { id: uid('d'), date: addDays(start, 2), day: 3, cat: '마트·쇼핑', name: '편의점·마트', amount: 890, cur: 'TWD', memo: '' },
-        { id: uid('d'), date: addDays(start, 2), day: 3, cat: '입장료·체험', name: '온천 입장', amount: 450, cur: 'TWD', memo: '' }
-      ]
-    };
+    var t = osakaSampleTrip('예시 · 오사카 2인 3박 4일 (가상)');
+    t.id = 'trip_example';
+    return t;
   }
 
   function blankTrip() {
     return { id: uid('trip'), name: '새 여행', people: 1, days: 3, budget: 0, start: '', pre: [], during: [] };
+  }
+
+  /* ---------- 가상 예시 템플릿: 오사카 2인 3박 4일 ----------
+     실제 여행 기록과 무관한 가상의 여행지·어림 숫자입니다.
+     사전·고정(원화): 항공 600,000 + 숙소 3박 450,000 + eSIM 15,000 + 교통패스·입장권 75,000 = 1,140,000원
+     현지(엔화 어림값): 식비 45,000 + 교통 8,000 + 카페·간식 6,000 + 마트·쇼핑 20,000 = 79,000엔 (오늘 환율로 환산) */
+  function tplEntry(name, amount, memo, cur) {
+    return { id: uid('p'), name: name, amount: amount, cur: cur || 'KRW', memo: memo || '' };
+  }
+  function tplDuring(cat, name, amount, memo, cur) {
+    return { id: uid('d'), date: '', day: '', cat: cat, name: name, amount: amount, cur: cur || 'KRW', memo: memo || '' };
+  }
+  function osakaSampleTrip(name) {
+    return {
+      id: uid('trip'),
+      name: name || '🏯 오사카 2인 3박 4일 (가상 예시)',
+      people: 2,
+      days: 4,
+      budget: 0,
+      start: '',
+      pre: [
+        tplEntry('항공료', 600000, '2인 왕복 · 가상 예시'),
+        tplEntry('숙소·호텔비', 450000, '난바 호텔 · 3박 · 가상 예시'),
+        tplEntry('eSIM·유심', 15000, '2인 eSIM · 가상 예시'),
+        tplEntry('입장권·투어', 75000, '오사카 주유패스 2일권 2인 · 가상 예시')
+      ],
+      during: [
+        tplDuring('식비', '식비 (3박 4일)', 45000, '2인 · 어림값', 'JPY'),
+        tplDuring('교통비', '지하철·전철', 8000, '어림값', 'JPY'),
+        tplDuring('카페·간식', '카페·간식', 6000, '어림값', 'JPY'),
+        tplDuring('마트·쇼핑', '기념품·쇼핑', 20000, '어림값', 'JPY')
+      ]
+    };
+  }
+
+  var TEMPLATES = {
+    osaka: {
+      name: '🏯 오사카 2인 3박 4일 (가상 예시)',
+      button: '🏯 오사카 2인 3박 4일 (가상 예시) 불러오기',
+      banner: '🏯 오사카 2인 3박 4일 (가상 예시)가 준비되어 있어요',
+      prefix: '오사카 2인 3박 4일 (가상',
+      note: '실제 여행 기록과 무관한 가상의 오사카 2인 3박 4일 예시입니다. 금액은 어림값이니 내 값으로 고쳐 보세요.',
+      build: osakaSampleTrip
+    }
+  };
+  var tplBannerKey = null;
+
+  function countTemplateExamples(tpl) {
+    return ST.trips.filter(function (t) {
+      return (t.name && t.name.indexOf(tpl.prefix) >= 0);
+    }).length;
+  }
+
+  function addTemplate(key) {
+    var tpl = TEMPLATES[key];
+    if (!tpl) return;
+    var nt = tpl.build();
+    ST.trips.push(nt);
+    ST.activeTrip = nt.id;
+    save();
+    renderAll();
+    resetForms();
+    setTab('pre');
+    q('#tplBanner').hidden = true;
+    tplBannerKey = null;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast(tpl.name.replace(' (가상 예시)', '') + ' 예시를 새 여행으로 추가했습니다.', '되돌리기', function () {
+      ST.trips = ST.trips.filter(function (x) { return x.id !== nt.id; });
+      if (!ST.trips.some(function (x) { return x.id === ST.activeTrip; })) ST.activeTrip = ST.trips[0].id;
+      save(); renderAll(); resetForms();
+      toast('예시 여행 추가를 되돌렸습니다.');
+    });
+  }
+
+  function promptTemplate(key) {
+    var tpl = TEMPLATES[key];
+    if (!tpl) return;
+    var t = tpl.build();
+    var s = sumTrip(t);
+    var dup = countTemplateExamples(tpl);
+    var body = tpl.note + '<br><br>' +
+      '사전·고정 경비 <b>' + won(s.pre) + '</b> (' + t.pre.length + '건)<br>' +
+      '현지 지출 <b>' + won(s.during) + '</b> (엔화 79,000엔 환산 · ' + t.during.length + '건)<br>' +
+      '합계 <b>' + won(s.total) + '</b> · 1인당 약 <b>' + won(s.total / t.people) + '</b><br><br>' +
+      '지금 저장된 여행 ' + ST.trips.length + '개는 그대로 두고 <b>새 여행</b>으로 추가합니다. 추가한 뒤 금액을 눌러 내 값으로 바꿔 보세요.' +
+      (dup ? '<br><br>이미 비슷한 예시 여행이 <b>' + dup + '개</b> 있어요. 한 번 더 추가할 수 있습니다.' : '');
+    confirmDialog(tpl.button, body, '새 여행으로 추가', function () { addTemplate(key); });
+  }
+
+  function showTemplateBannerIfRequested() {
+    var key = new URLSearchParams(location.search).get('template');
+    if (!key || !TEMPLATES[key]) return;
+    var tpl = TEMPLATES[key];
+    var t = tpl.build();
+    var s = sumTrip(t);
+    tplBannerKey = key;
+    q('#tplBannerTitle').textContent = tpl.banner;
+    q('#tplBannerDesc').innerHTML = '실제 여행과 무관한 가상의 예시 금액입니다. 합계 <b>' + won(s.total) + '</b> · 사전·고정 <b>' + won(s.pre) + '</b> + 현지 <b>' + won(s.during) + '</b> (엔화 79,000엔 환산) · 1인당 약 <b>' + won(s.total / t.people) + '</b><br>' +
+      '지금 저장된 여행은 그대로 두고 <b>새 여행 탭</b>으로 추가됩니다. 아래 버튼을 누르면 확인 후 추가돼요.';
+    q('#tplBanner').hidden = false;
   }
 
   function defaultState() {
@@ -1374,6 +1475,10 @@
 
     q('#btnNewTrip').addEventListener('click', function () { openTripModal('new'); });
     q('#btnEditTrip').addEventListener('click', function () { openTripModal('edit'); });
+    qa('[data-tpl]').forEach(function (btn) {
+      btn.addEventListener('click', function () { promptTemplate(this.getAttribute('data-tpl')); });
+    });
+    q('#btnTplBanner').addEventListener('click', function () { promptTemplate(tplBannerKey || 'osaka'); });
 
     q('#btnDeleteTrip').addEventListener('click', function () {
       if (ST.trips.length <= 1) {
@@ -1638,6 +1743,7 @@
 
     var params = new URLSearchParams(location.search);
     setTab(params.get('tab') === 'during' ? 'during' : 'pre');
+    showTemplateBannerIfRequested();
 
     var fresh = !ST.info.fetchedAt || (Date.now() - new Date(ST.info.fetchedAt).getTime() > 6 * 3600 * 1000);
     if (fresh) fetchRates(false);

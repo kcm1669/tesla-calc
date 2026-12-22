@@ -1,5 +1,5 @@
 /* 트립 머니북 서비스 워커 — 네트워크 우선, 끊기면 마지막에 받은 화면으로 */
-var CACHE = 'trip-money-v2';
+var CACHE = 'trip-money-v5';
 
 self.addEventListener('install', function () {
   self.skipWaiting();
